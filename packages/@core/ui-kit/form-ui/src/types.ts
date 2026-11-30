@@ -616,6 +616,11 @@ interface FormSchemaBody<TValues extends FormValues = FormValues> extends Omit<
   FormCommonConfig<TValues>,
   'componentProps'
 > {
+  /**
+   * 数组表单（VbenFormFieldArray）中当前列的宽度，支持数字（单位 px）或 CSS grid 轨道值（如 `'100px'`、`'minmax(0, 2.5fr)'`）
+   * @default "minmax(0, 1fr)"
+   */
+  colWidth?: number | string;
   /** 默认值 */
   defaultValue?: any;
   /** 依赖 */

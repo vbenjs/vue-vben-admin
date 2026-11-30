@@ -79,12 +79,27 @@ const rowIndexes = computed(() =>
   Array.from({ length: arrayLength.value }, (_, index) => index),
 );
 
+const DEFAULT_COLUMN_WIDTH = 'minmax(0, 1fr)';
+
+function resolveColumnWidth(width?: number | string): string {
+  if (typeof width === 'number') {
+    return Number.isFinite(width) && width > 0
+      ? `${width}px`
+      : DEFAULT_COLUMN_WIDTH;
+  }
+  if (typeof width === 'string') {
+    const trimmed = width.trim();
+    return trimmed || DEFAULT_COLUMN_WIDTH;
+  }
+  return DEFAULT_COLUMN_WIDTH;
+}
+
 const canAdd = computed(() => arrayLength.value < props.max);
 const canRemove = computed(() => arrayLength.value > props.min);
 const gridStyle = computed(() => {
   const columns = [
     ...(props.showIndex ? ['3rem'] : []),
-    ...props.schema.map(() => 'minmax(0, 1fr)'),
+    ...props.schema.map((col) => resolveColumnWidth(col.colWidth)),
     '4rem',
   ];
   return {
