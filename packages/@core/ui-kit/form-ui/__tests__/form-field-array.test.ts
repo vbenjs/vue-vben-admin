@@ -63,10 +63,11 @@ async function mountArrayForm(options: {
   return { formApi, wrapper };
 }
 
-function getGridTemplateColumnsList(wrapper: VueWrapper) {
-  return wrapper
-    .findAll('[style*="grid-template-columns"]')
-    .map((node) => (node.element as HTMLElement).style.gridTemplateColumns);
+function getGridTemplateColumns(wrapper: VueWrapper) {
+  const grid = wrapper.get<HTMLElement>(
+    '[style*="--form-field-array-columns"]',
+  );
+  return grid.element.style.getPropertyValue('--form-field-array-columns');
 }
 
 describe('form field array column width', () => {
@@ -80,10 +81,10 @@ describe('form field array column width', () => {
     });
 
     const expected = '3rem minmax(0, 1fr) minmax(0, 1fr) 4rem';
-    expect(getGridTemplateColumnsList(wrapper)).toEqual([expected, expected]);
+    expect(getGridTemplateColumns(wrapper)).toBe(expected);
   });
 
-  it('applies custom string and numeric colWidth to header and data rows', async () => {
+  it('uses one column definition for the header and all rows', async () => {
     const { wrapper } = await mountArrayForm({
       children: [
         { colWidth: '100px', component: TestInput, fieldName: 'code' },
@@ -102,11 +103,16 @@ describe('form field array column width', () => {
     });
 
     const expected = '3rem 100px 120px minmax(0, 2.5fr) 160px 4rem';
-    expect(getGridTemplateColumnsList(wrapper)).toEqual([
-      expected,
-      expected,
-      expected,
-    ]);
+    expect(getGridTemplateColumns(wrapper)).toBe(expected);
+    const grid = wrapper.get('[style*="--form-field-array-columns"]');
+    expect(grid.element.children).toHaveLength(3);
+    for (const row of grid.element.children) {
+      expect(
+        row.classList.contains(
+          'sm:supports-[grid-template-columns:subgrid]:grid-cols-subgrid',
+        ),
+      ).toBe(true);
+    }
   });
 
   it('falls back to minmax(0, 1fr) for empty, blank, and invalid colWidth values', async () => {
@@ -127,7 +133,7 @@ describe('form field array column width', () => {
     });
 
     const expected = `3rem ${Array.from({ length: 7 }, () => 'minmax(0, 1fr)').join(' ')} 4rem`;
-    expect(getGridTemplateColumnsList(wrapper)).toEqual([expected, expected]);
+    expect(getGridTemplateColumns(wrapper)).toBe(expected);
   });
 
   it('respects showIndex false and true with custom colWidth', async () => {
@@ -144,10 +150,7 @@ describe('form field array column width', () => {
       showIndex: false,
     });
 
-    expect(getGridTemplateColumnsList(wrapper)).toEqual([
-      '100px minmax(0, 2fr) 4rem',
-      '100px minmax(0, 2fr) 4rem',
-    ]);
+    expect(getGridTemplateColumns(wrapper)).toBe('100px minmax(0, 2fr) 4rem');
     expect(wrapper.find('.custom-field-class').exists()).toBe(true);
 
     formApi.updateSchema([
@@ -155,9 +158,8 @@ describe('form field array column width', () => {
     ]);
     await flushPromises();
 
-    expect(getGridTemplateColumnsList(wrapper)).toEqual([
+    expect(getGridTemplateColumns(wrapper)).toBe(
       '3rem 100px minmax(0, 2fr) 4rem',
-      '3rem 100px minmax(0, 2fr) 4rem',
-    ]);
+    );
   });
 });
