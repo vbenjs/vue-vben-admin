@@ -79,16 +79,31 @@ const rowIndexes = computed(() =>
   Array.from({ length: arrayLength.value }, (_, index) => index),
 );
 
+const DEFAULT_COLUMN_WIDTH = 'minmax(0, 1fr)';
+
+function resolveColumnWidth(width?: number | string): string {
+  if (typeof width === 'number') {
+    return Number.isFinite(width) && width > 0
+      ? `${width}px`
+      : DEFAULT_COLUMN_WIDTH;
+  }
+  if (typeof width === 'string') {
+    const trimmed = width.trim();
+    return trimmed || DEFAULT_COLUMN_WIDTH;
+  }
+  return DEFAULT_COLUMN_WIDTH;
+}
+
 const canAdd = computed(() => arrayLength.value < props.max);
 const canRemove = computed(() => arrayLength.value > props.min);
 const gridStyle = computed(() => {
   const columns = [
     ...(props.showIndex ? ['3rem'] : []),
-    ...props.schema.map(() => 'minmax(0, 1fr)'),
+    ...props.schema.map((col) => resolveColumnWidth(col.colWidth)),
     '4rem',
   ];
   return {
-    gridTemplateColumns: columns.join(' '),
+    '--form-field-array-columns': columns.join(' '),
   };
 });
 
@@ -143,14 +158,17 @@ const normalizedRowSchemas = computed(() =>
 
 <template>
   <div :class="cn('w-full', $attrs.class as string)">
-    <div class="border-border/70 overflow-hidden rounded-md border">
+    <!-- Share intrinsic track sizes when subgrid is available. -->
+    <div
+      class="border-border/70 overflow-hidden rounded-md border sm:supports-[grid-template-columns:subgrid]:grid sm:supports-[grid-template-columns:subgrid]:grid-cols-(--form-field-array-columns)"
+      :style="gridStyle"
+    >
       <div
-        class="bg-muted/30 border-border hidden border-b px-2 sm:grid"
-        :style="gridStyle"
+        class="bg-muted/30 border-border hidden border-b px-2 sm:grid sm:grid-cols-(--form-field-array-columns) sm:supports-[grid-template-columns:subgrid]:col-span-full sm:supports-[grid-template-columns:subgrid]:grid-cols-subgrid sm:supports-[grid-template-columns:subgrid]:px-0"
       >
         <div
           v-if="showIndex"
-          class="text-muted-foreground px-2 py-2 text-left text-sm font-normal"
+          class="text-muted-foreground px-2 py-2 text-left text-sm font-normal sm:supports-[grid-template-columns:subgrid]:px-4"
         >
           #
         </div>
@@ -171,8 +189,7 @@ const normalizedRowSchemas = computed(() =>
       <div
         v-for="index in rowIndexes"
         :key="`${arrayPath}-${index}`"
-        class="border-border/60 border-b p-3 last:border-b-0 sm:grid sm:p-0"
-        :style="gridStyle"
+        class="border-border/60 border-b p-3 last:border-b-0 sm:grid sm:grid-cols-(--form-field-array-columns) sm:p-0 sm:supports-[grid-template-columns:subgrid]:col-span-full sm:supports-[grid-template-columns:subgrid]:grid-cols-subgrid"
       >
         <div
           v-if="showIndex"
@@ -213,7 +230,7 @@ const normalizedRowSchemas = computed(() =>
 
       <div
         v-if="arrayLength === 0"
-        class="text-muted-foreground py-6 text-center text-sm"
+        class="text-muted-foreground py-6 text-center text-sm sm:col-span-full"
       >
         {{ emptyText }}
       </div>
