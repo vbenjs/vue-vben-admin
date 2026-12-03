@@ -175,7 +175,7 @@ catalog:
   stylelint-config-recommended-scss: ^17.0.1
   stylelint-config-recommended-vue: ^1.6.1
   stylelint-config-standard: ^40.0.0
-  stylelint-order: ^8.1.1
+  stylelint-order: ^9.0.0
   stylelint-scss: ^7.2.0
   tailwind-merge: ^3.7.0
   tailwindcss: ^4.3.5
