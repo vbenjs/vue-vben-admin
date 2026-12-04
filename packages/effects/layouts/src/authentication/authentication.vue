@@ -82,18 +82,18 @@ const logoSrc = computed(() => {
       <!-- 头部 Logo 和应用名称 -->
       <div
         v-if="logoSrc || appName"
-        class="absolute top-0 left-0 z-10 flex flex-1"
+        class="absolute top-0 start-0 z-10 flex flex-1"
         @click="clickLogo"
       >
         <div
-          class="mt-4 ml-4 flex flex-1 items-center text-foreground sm:top-6 sm:left-6 lg:text-foreground"
+          class="mt-4 ms-4 flex flex-1 items-center text-foreground sm:top-6 sm:start-6 lg:text-foreground"
         >
           <img
             v-if="logoSrc"
             :key="logoSrc"
             :alt="appName"
             :src="logoSrc"
-            class="mr-2"
+            class="me-2"
             width="42"
           />
           <p v-if="appName" class="m-0 text-xl font-medium">
@@ -111,7 +111,7 @@ const logoSrc = computed(() => {
         <div class="login-background absolute top-0 left-0 size-full"></div>
         <div
           :key="authPanelLeft ? 'left' : authPanelRight ? 'right' : 'center'"
-          class="mr-20 flex-col-center h-full"
+          class="me-20 flex-col-center h-full"
           :class="{
             'enter-x': authPanelLeft,
             '-enter-x': authPanelRight,

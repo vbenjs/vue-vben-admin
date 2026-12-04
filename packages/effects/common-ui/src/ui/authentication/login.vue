@@ -158,7 +158,7 @@ defineExpose({
       </VbenButton>
       <VbenButton
         v-if="showQrcodeLogin"
-        class="ml-4 w-1/2"
+        class="ms-4 w-1/2"
         variant="outline"
         @click="handleGo(qrCodeLoginPath)"
       >

@@ -3,6 +3,7 @@ import {
   changeLocale,
   i18n,
   loadLocaleMessages,
+  localeDirection,
   setupI18n,
 } from './i18n';
 
@@ -16,6 +17,7 @@ export {
   changeLocale,
   i18n,
   loadLocaleMessages,
+  localeDirection,
   setupI18n,
 };
 export {

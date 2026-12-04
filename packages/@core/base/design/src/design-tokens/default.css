@@ -490,11 +490,11 @@
   --ring: 224 71.4% 4.1%;
 }
 
-/* Arabic: system fonts only (no downloads), scoped to <html lang="ar">. */
+/* Arabic UI: Noto Sans Arabic (OFL, bundled in ../fonts), then system fonts. */
 :root:lang(ar) {
   --font-family:
-    system-ui, 'Segoe UI', tahoma, 'Noto Sans Arabic', 'Geeza Pro', arial,
-    sans-serif;
+    'Noto Sans Arabic', system-ui, 'Segoe UI', tahoma, arial, sans-serif;
 
   line-height: 1.7;
+  letter-spacing: 0;
 }
