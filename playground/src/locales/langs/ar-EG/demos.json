@@ -1,0 +1,131 @@
+{
+  "title": "الأمثلة التوضيحية",
+  "access": {
+    "frontendPermissions": "صلاحيات الواجهة الأمامية",
+    "backendPermissions": "صلاحيات الخادم",
+    "pageAccess": "صلاحية الوصول للصفحة",
+    "buttonControl": "التحكم في الأزرار",
+    "menuVisible403": "القائمة مرئية (403)",
+    "superVisible": "مرئي للمشرف الأعلى",
+    "adminVisible": "مرئي للمسؤول",
+    "userVisible": "مرئي للمستخدم"
+  },
+  "nested": {
+    "title": "قائمة متداخلة",
+    "menu1": "القائمة 1",
+    "menu2": "القائمة 2",
+    "menu2_1": "القائمة 2-1",
+    "menu3": "القائمة 3",
+    "menu3_1": "القائمة 3-1",
+    "menu3_2": "القائمة 3-2",
+    "menu3_2_1": "القائمة 3-2-1"
+  },
+  "outside": {
+    "title": "صفحات خارجية",
+    "embedded": "مضمّنة",
+    "externalLink": "رابط خارجي"
+  },
+  "badge": {
+    "title": "شارة القائمة",
+    "dot": "شارة نقطية",
+    "text": "شارة نصية",
+    "color": "لون الشارة"
+  },
+  "activeIcon": {
+    "title": "أيقونة القائمة النشطة",
+    "children": "أيقونة القائمة الفرعية النشطة"
+  },
+  "fallback": {
+    "title": "صفحة بديلة"
+  },
+  "features": {
+    "title": "الميزات",
+    "hideChildrenInMenu": "إخفاء القوائم الفرعية",
+    "loginExpired": "انتهاء صلاحية جلسة تسجيل الدخول",
+    "icons": "الأيقونات",
+    "watermark": "العلامة المائية",
+    "preferencesExtension": "امتداد التفضيلات",
+    "tabs": "التبويبات",
+    "tabDetail": "صفحة تفاصيل التبويب",
+    "fullScreen": "ملء الشاشة",
+    "clipboard": "الحافظة",
+    "menuWithQuery": "قائمة مع معاملات الاستعلام",
+    "openInNewWindow": "فتح في نافذة جديدة",
+    "fileDownload": "تنزيل الملفات",
+    "requestParamsSerializer": "تحويل معاملات الطلب إلى نص"
+  },
+  "preferencesExtensionDemo": {
+    "description": "تستخدم هذه الصفحة مباشرةً امتداد التفضيلات المعرّف في تطبيق Playground. يمكنك تعديلها من «امتداد Playground» ضمن «التفضيلات» في أعلى اليمين، أو اضغط على أزرار الإعدادات المسبقة أدناه لترى الصفحة تتغير مباشرةً.",
+    "currentConfig": "إعدادات امتداد التفضيلات الحالية",
+    "currentTitle": "العنوان الحالي: {title}",
+    "currentDescription": "عدد المهام المعروضة افتراضياً هو {count}، والإجراءات السريعة {quickActionText}، ونمط التمييز الحالي هو «{tone}».",
+    "showQuickActions": "معروضة",
+    "hideQuickActions": "مخفية",
+    "boardDescription": "هذا مثال استخدام حقيقي: عنوان الصفحة ومنطقة الإجراءات وعدد الصفوف المرئية وأنماط التمييز كلها تتحكم بها تفضيلات الامتداد.",
+    "quickActionsEnabled": "الإجراءات السريعة معطّلة حالياً، لذا تعرض الصفحة معلومات للقراءة فقط.",
+    "quickActions": {
+      "create": "إنشاء مهمة",
+      "export": "تصدير دفعي",
+      "refresh": "تحديث البيانات"
+    },
+    "presetTitle": "إعدادات مسبقة سريعة (تعرض updateCustomPreferences)",
+    "presetButtons": {
+      "default": "إعادة الضبط الافتراضي",
+      "compact": "تفعيل العرض المدمج",
+      "review": "التبديل إلى المراجعة"
+    },
+    "presetTitles": {
+      "compact": "لوحة مضغوطة",
+      "default": "نظرة عامة على العمليات الأسبوعية",
+      "review": "لوحة المراجعة"
+    },
+    "tones": {
+      "default": "افتراضي",
+      "success": "نجاح",
+      "warning": "تحذير"
+    },
+    "owner": "المسؤول"
+  },
+  "preferencesExtensionConfig": {
+    "tabLabel": "الامتداد",
+    "title": "تفضيلات أعمال Playground",
+    "fields": {
+      "reportTitle": {
+        "label": "عنوان التقرير",
+        "placeholder": "الرجاء إدخال عنوان التقرير"
+      },
+      "defaultVisibleRows": {
+        "label": "عدد الصفوف المرئية افتراضياً",
+        "tip": "يتحكم في عدد عناصر المهام التي تظهر افتراضياً في صفحة المثال."
+      },
+      "enableQuickActions": {
+        "label": "إظهار الإجراءات السريعة"
+      },
+      "highlightTone": {
+        "label": "نمط التمييز",
+        "options": {
+          "default": "افتراضي",
+          "success": "نجاح",
+          "warning": "تحذير"
+        }
+      }
+    }
+  },
+  "breadcrumb": {
+    "navigation": "التنقل بمسار التنقل",
+    "lateral": "الوضع الجانبي",
+    "lateralDetail": "تفاصيل الوضع الجانبي",
+    "level": "وضع المستويات",
+    "levelDetail": "تفاصيل وضع المستويات"
+  },
+  "vben": {
+    "title": "المشروع",
+    "about": "حول",
+    "document": "المستندات",
+    "antdv": "إصدار Ant Design Vue",
+    "antdv-next": "إصدار Antdv Next",
+    "naive-ui": "إصدار Naive UI",
+    "element-plus": "إصدار Element Plus",
+    "tdesign": "إصدار TDesign Vue"
+  }
+}

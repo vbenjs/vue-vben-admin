@@ -54,6 +54,14 @@ const localeConfig = defineLocaleConfig({
         vxe: () => import('vxe-pc-ui/es/language/zh-TW'),
       },
     },
+    'ar-EG': {
+      label: 'العربية',
+      resources: {
+        dayjs: () => import('dayjs/locale/ar'),
+        ui: () => import('antdv-next/dist/locale/ar_EG'),
+        vxe: () => import('vxe-pc-ui/es/language/ar-EG'),
+      },
+    },
   },
   loadMessages: createMessageLoader(import.meta.glob('./langs/**/*.json')),
 });

@@ -489,3 +489,12 @@
   --input: 220 13% 91%;
   --ring: 224 71.4% 4.1%;
 }
+
+/* Arabic: system fonts only (no downloads), scoped to <html lang="ar">. */
+:root:lang(ar) {
+  --font-family:
+    system-ui, 'Segoe UI', tahoma, 'Noto Sans Arabic', 'Geeza Pro', arial,
+    sans-serif;
+
+  line-height: 1.7;
+}
