@@ -1,0 +1,245 @@
+{
+  "title": "التفضيلات",
+  "subtitle": "خصّص التفضيلات وشاهد النتيجة مباشرةً",
+  "enableStickyPreferencesNavigationBar": "تفعيل شريط التنقل الثابت في التفضيلات",
+  "disableStickyPreferencesNavigationBar": "تعطيل شريط التنقل الثابت في التفضيلات",
+  "resetTip": "تم تغيير البيانات، اضغط لإعادة التعيين",
+  "resetTitle": "إعادة تعيين التفضيلات",
+  "resetSuccess": "تمت إعادة تعيين التفضيلات بنجاح",
+  "appearance": "المظهر",
+  "layout": "التخطيط",
+  "content": "المحتوى",
+  "other": "أخرى",
+  "wide": "عرض كامل",
+  "compact": "عرض ثابت",
+  "followSystem": "حسب إعدادات النظام",
+  "vertical": "عمودي",
+  "verticalTip": "وضع القائمة الجانبية العمودية",
+  "horizontal": "أفقي",
+  "horizontalTip": "وضع القائمة الأفقية، وتظهر جميع القوائم في الأعلى",
+  "twoColumn": "عمودان",
+  "twoColumnTip": "وضع القائمة العمودية بعمودين",
+  "headerSidebarNav": "ترويسة وشريط جانبي",
+  "headerSidebarNavTip": "الترويسة بعرض كامل، ووضع التنقل بالشريط الجانبي",
+  "headerTwoColumn": "ترويسة وشريط جانبي بعمودين",
+  "headerTwoColumnTip": "تنقّل في الترويسة مع شريط جانبي بعمودين",
+  "mixedMenu": "قائمة مختلطة",
+  "mixedMenuTip": "القائمة العمودية والأفقية معاً",
+  "fullContent": "المحتوى الكامل",
+  "fullContentTip": "عرض المحتوى فقط مع إخفاء جميع القوائم",
+  "normal": "عادي",
+  "plain": "بسيط",
+  "rounded": "مستدير",
+  "copyPreferences": "نسخ التفضيلات",
+  "enableCopyPreferences": "إظهار زر نسخ التفضيلات",
+  "copyPreferencesSuccessTitle": "تم النسخ بنجاح",
+  "copyPreferencesSuccess": "تم النسخ بنجاح، ضع القيم في `src/preferences.ts` ضمن التطبيق",
+  "clearAndLogout": "مسح الذاكرة المؤقتة وتسجيل الخروج",
+  "mode": "الوضع",
+  "general": "عام",
+  "language": "اللغة",
+  "timezone": "المنطقة الزمنية",
+  "dynamicTitle": "عنوان ديناميكي",
+  "watermark": "العلامة المائية",
+  "watermarkContent": "الرجاء إدخال نص العلامة المائية",
+  "checkUpdates": "فحص التحديثات دورياً",
+  "position": {
+    "title": "موضع التفضيلات",
+    "header": "الترويسة",
+    "auto": "تلقائي",
+    "fixed": "ثابت",
+    "userDropdown": "القائمة المنسدلة للمستخدم"
+  },
+  "sidebar": {
+    "buttons": "إظهار الأزرار",
+    "buttonFixed": "ثابت",
+    "buttonCollapsed": "مطوي",
+    "title": "الشريط الجانبي",
+    "width": "العرض",
+    "visible": "إظهار الشريط الجانبي",
+    "draggable": "تغيير عرض الشريط الجانبي بالسحب",
+    "collapsed": "طيّ القائمة",
+    "collapsedShowTitle": "إظهار عنوان القائمة",
+    "autoActivateChild": "تفعيل القائمة الفرعية تلقائياً",
+    "autoActivateChildTip": "اختر `مفعّل` لتفعيل القائمة الفرعية تلقائياً عند النقر على القائمة.",
+    "expandOnHover": "التوسيع عند مرور المؤشر",
+    "expandOnHoverTip": "عند تمرير الفأرة فوق القائمة، \n `مفعّل` لتوسيع القوائم الفرعية فقط \n `معطّل` لتوسيع الشريط الجانبي بالكامل."
+  },
+  "tabbar": {
+    "title": "شريط التبويبات",
+    "enable": "تفعيل شريط التبويبات",
+    "icon": "إظهار أيقونة التبويب",
+    "showMore": "إظهار زر المزيد",
+    "showMaximize": "إظهار زر التكبير",
+    "persist": "حفظ التبويبات",
+    "visitHistory": "سجل الزيارات",
+    "visitHistoryTip": "عند التفعيل، يحتفظ شريط التبويبات بسجلّ التبويبات التي زرتها. \nعند إغلاق التبويب الحالي، يُحدَّد تلقائياً آخر تبويب زرته.",
+    "maxCount": "الحد الأقصى لعدد التبويبات",
+    "maxCountTip": "عند تجاوز عدد التبويبات الحد الأقصى،\nيُغلق أقدم تبويب.\n اضبطه على 0 لتعطيل التحقق من العدد.",
+    "draggable": "تفعيل الترتيب بالسحب",
+    "wheelable": "دعم عجلة الفأرة",
+    "middleClickClose": "إغلاق التبويب بالنقر بزر الفأرة الأوسط",
+    "wheelableTip": "عند التفعيل يستجيب شريط التبويبات للتمرير العمودي بعجلة الفأرة.",
+    "styleType": {
+      "title": "نمط التبويبات",
+      "chrome": "Chrome",
+      "card": "بطاقة",
+      "plain": "بسيط",
+      "brisk": "سريع"
+    },
+    "contextMenu": {
+      "reload": "إعادة التحميل",
+      "close": "إغلاق",
+      "pin": "تثبيت",
+      "unpin": "إلغاء التثبيت",
+      "closeLeft": "إغلاق التبويبات على اليسار",
+      "closeRight": "إغلاق التبويبات على اليمين",
+      "closeOther": "إغلاق التبويبات الأخرى",
+      "closeAll": "إغلاق جميع التبويبات",
+      "openInNewWindow": "فتح في نافذة جديدة",
+      "maximize": "تكبير",
+      "restoreMaximize": "استعادة"
+    }
+  },
+  "navigationMenu": {
+    "title": "قائمة التنقل",
+    "style": "نمط قائمة التنقل",
+    "accordion": "طيّ القوائم الأخرى عند التوسيع",
+    "split": "فصل قائمة التنقل",
+    "splitTip": "عند التفعيل يعرض الشريط الجانبي القوائم الفرعية للشريط العلوي"
+  },
+  "breadcrumb": {
+    "title": "مسار التنقل",
+    "home": "إظهار زر الصفحة الرئيسية",
+    "enable": "تفعيل مسار التنقل",
+    "icon": "إظهار أيقونة مسار التنقل",
+    "background": "الخلفية",
+    "style": "نمط مسار التنقل",
+    "hideOnlyOne": "إخفاؤه عند وجود عنصر واحد فقط"
+  },
+  "animation": {
+    "title": "الحركات",
+    "loading": "تحميل الصفحة",
+    "transition": "انتقال الصفحة",
+    "progress": "شريط تقدم الصفحة"
+  },
+  "theme": {
+    "title": "السمة",
+    "radius": "نصف القطر",
+    "fontSize": "حجم الخط",
+    "fontSizeTip": "اضبط حجم الخط العام مع معاينة مباشرة",
+    "light": "فاتح",
+    "dark": "داكن",
+    "darkSidebar": "شريط جانبي داكن جزئياً",
+    "darkSidebarTip": "يمكن تفعيله مع السمة الفاتحة، وعندما لا يكون التخطيط «أفقياً» ولا «المحتوى الكامل».",
+    "darkSidebarSub": "القائمة الفرعية للشريط الجانبي الداكن جزئياً",
+    "darkSidebarSubTip": "يمكن تفعيله مع السمة الفاتحة وتفعيل الشريط الجانبي الداكن جزئياً، وعند استخدام وضع القائمة «عمودان».",
+    "darkHeader": "ترويسة داكنة جزئياً",
+    "weakMode": "الوضع الباهت",
+    "grayMode": "الوضع الرمادي",
+    "builtin": {
+      "title": "مدمجة",
+      "default": "افتراضي",
+      "violet": "بنفسجي",
+      "pink": "وردي",
+      "rose": "زهري",
+      "skyBlue": "أزرق سماوي",
+      "deepBlue": "أزرق داكن",
+      "green": "أخضر",
+      "deepGreen": "أخضر داكن",
+      "orange": "برتقالي",
+      "yellow": "أصفر",
+      "zinc": "Zinc",
+      "neutral": "محايد",
+      "slate": "Slate",
+      "gray": "رمادي",
+      "custom": "مخصص"
+    }
+  },
+  "header": {
+    "title": "الترويسة",
+    "visible": "إظهار الترويسة",
+    "modeStatic": "ثابتة",
+    "modeFixed": "مثبتة",
+    "modeAuto": "إخفاء وإظهار تلقائي",
+    "modeAutoScroll": "إخفاء وإظهار عند التمرير",
+    "menuAlign": "محاذاة القائمة",
+    "menuAlignStart": "البداية",
+    "menuAlignEnd": "النهاية",
+    "menuAlignCenter": "الوسط"
+  },
+  "footer": {
+    "title": "التذييل",
+    "visible": "إظهار التذييل",
+    "fixed": "تثبيته في الأسفل"
+  },
+  "copyright": {
+    "title": "حقوق النشر",
+    "enable": "إظهار إشعار حقوق النشر",
+    "companyName": "اسم الشركة",
+    "companySiteLink": "رابط موقع الشركة",
+    "date": "التاريخ",
+    "icp": "رقم ترخيص ICP",
+    "icpLink": "رابط موقع ICP"
+  },
+  "shortcutKeys": {
+    "title": "اختصارات لوحة المفاتيح",
+    "global": "عام",
+    "search": "البحث الشامل",
+    "logout": "تسجيل الخروج",
+    "escape": "إغلاق النافذة الحالية",
+    "preferences": "التفضيلات"
+  },
+  "widget": {
+    "title": "الأدوات",
+    "globalSearch": "البحث الشامل",
+    "globalSearchPosition": "موضع البحث الشامل",
+    "fullscreen": "تفعيل ملء الشاشة",
+    "fullscreenPosition": "موضع ملء الشاشة",
+    "themeToggle": "تفعيل تبديل السمة",
+    "themeTogglePosition": "موضع تبديل السمة",
+    "languageToggle": "تبديل اللغة",
+    "languageTogglePosition": "موضع تبديل اللغة",
+    "notification": "تفعيل الإشعارات",
+    "notificationPosition": "موضع الإشعارات",
+    "sidebarToggle": "تفعيل تبديل الشريط الجانبي",
+    "lockScreen": "تفعيل قفل الشاشة",
+    "lockScreenPosition": "موضع زر قفل الشاشة",
+    "logoutButtonPosition": "موضع زر تسجيل الخروج",
+    "header": "الترويسة",
+    "userDropdown": "القائمة المنسدلة للمستخدم",
+    "hidden": "مخفي",
+    "refresh": "تفعيل التحديث",
+    "refreshPosition": "موضع التحديث",
+    "timezone": "إظهار محدّد المنطقة الزمنية",
+    "timezonePosition": "موضع المنطقة الزمنية"
+  },
+  "antd": {
+    "tabLabel": "إضافة Antd",
+    "title": "تفضيلات العمل",
+    "fields": {
+      "enableFormFullscreen": {
+        "label": "تفعيل وضع ملء الشاشة للنماذج",
+        "tip": "يمكن للتطبيقات الفرعية قراءة إعداد الإضافة هذا في سيناريوهاتها الخاصة."
+      },
+      "tenantMode": {
+        "label": "وضع المستأجر",
+        "options": {
+          "single": {
+            "label": "مستأجر واحد"
+          },
+          "multi": {
+            "label": "عدة مستأجرين"
+          }
+        }
+      },
+      "defaultTableSize": {
+        "label": "عدد الصفوف الافتراضي في الصفحة"
+      },
+      "reportTitle": {
+        "label": "عنوان التقرير الافتراضي",
+        "placeholder": "الرجاء إدخال عنوان التقرير الافتراضي"
+      }
+    }
+  }
+}

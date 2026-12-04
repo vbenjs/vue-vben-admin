@@ -1,0 +1,94 @@
+{
+  "title": "الأمثلة",
+  "modal": {
+    "title": "النافذة المنبثقة"
+  },
+  "drawer": {
+    "title": "الدرج الجانبي"
+  },
+  "ellipsis": {
+    "title": "نص مختصر"
+  },
+  "form": {
+    "title": "النماذج",
+    "basic": "نموذج أساسي",
+    "layout": "تخطيط مخصص",
+    "query": "نموذج بحث",
+    "valueFormat": "تنسيق القيم",
+    "rules": "قواعد النموذج",
+    "dynamic": "نموذج ديناميكي",
+    "custom": "مكوّن مخصص",
+    "api": "واجهة برمجية",
+    "merge": "دمج النماذج",
+    "scrollToError": "التمرير إلى الحقل الذي يحتوي على خطأ",
+    "upload-error": "فشل رفع بعض الملفات",
+    "upload-urls": "الروابط بعد رفع الملفات",
+    "file": "ملف",
+    "crop-image": "قص الصورة",
+    "upload-image": "اضغط لرفع صورة",
+    "collapsible": "حقل نموذج قابل للطيّ",
+    "labelWidth": "عرض التسمية تلقائي"
+  },
+  "vxeTable": {
+    "title": "جدول Vxe",
+    "basic": "جدول أساسي",
+    "remote": "تحميل من الخادم",
+    "tree": "جدول شجري",
+    "fixed": "ترويسة وعمود ثابتان",
+    "virtual": "تمرير افتراضي",
+    "editCell": "تحرير الخلية",
+    "editRow": "تحرير الصف",
+    "custom-cell": "خلية مخصصة",
+    "form": "جدول نموذج",
+    "segmented": "تخطيط مقسّم",
+    "viewed": "علامة الصف"
+  },
+  "tableAction": {
+    "title": "إجراءات الجدول"
+  },
+  "captcha": {
+    "title": "التحقق",
+    "pointSelection": "تحقق باختيار النقاط",
+    "sliderCaptcha": "تحقق بالمنزلق",
+    "sliderRotateCaptcha": "تحقق بالتدوير",
+    "sliderTranslateCaptcha": "تحقق بالتحريك",
+    "captchaCardTitle": "يرجى إكمال التحقق الأمني",
+    "pageDescription": "تحقق من هوية المستخدم بالنقر على مواضع محددة في الصورة.",
+    "pageTitle": "مثال على مكوّن التحقق",
+    "basic": "الاستخدام الأساسي",
+    "titlePlaceholder": "نص عنوان التحقق",
+    "captchaImageUrlPlaceholder": "صورة التحقق (تدعم قيمة الخاصية src لوسم img)",
+    "hintImage": "صورة التلميح",
+    "hintText": "نص التلميح",
+    "hintImagePlaceholder": "صورة التلميح (تدعم قيمة الخاصية src لوسم img)",
+    "hintTextPlaceholder": "نص التلميح",
+    "showConfirm": "إظهار زر التأكيد",
+    "hideConfirm": "إخفاء زر التأكيد",
+    "widthPlaceholder": "عرض صورة التحقق، الافتراضي 300px",
+    "heightPlaceholder": "ارتفاع صورة التحقق، الافتراضي 220px",
+    "paddingXPlaceholder": "الحشو الأفقي، الافتراضي 12px",
+    "paddingYPlaceholder": "الحشو العمودي، الافتراضي 16px",
+    "index": "الفهرس:",
+    "timestamp": "الطابع الزمني:",
+    "x": "x:",
+    "y": "y:"
+  },
+  "resize": {
+    "title": "تغيير الحجم"
+  },
+  "layout": {
+    "col-page": "تخطيط الصفحة بالأعمدة"
+  },
+  "button-group": {
+    "title": "مجموعة الأزرار"
+  },
+  "function": {
+    "contentMenu": "قائمة السياق"
+  },
+  "cropper": {
+    "title": "قص الصور"
+  },
+  "tiptap": {
+    "title": "محرر النصوص المنسقة"
+  }
+}

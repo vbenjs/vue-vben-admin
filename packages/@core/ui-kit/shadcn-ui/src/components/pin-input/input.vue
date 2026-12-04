@@ -4,6 +4,7 @@ import type { PinInputProps } from './types';
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 
 import { PinInput, PinInputGroup, PinInputSlot } from '../../ui';
+import { useDocumentDirection } from '../../utils/use-document-direction';
 import { VbenButton } from '../button';
 
 defineOptions({
@@ -86,11 +87,13 @@ onBeforeUnmount(() => {
 const id = useId();
 
 const pinType = 'text' as const;
+const direction = useDocumentDirection();
 </script>
 
 <template>
   <PinInput
     :id="id"
+    :dir="direction"
     v-model="inputValue"
     :disabled="disabled"
     class="flex w-full justify-between"
@@ -99,8 +102,8 @@ const pinType = 'text' as const;
     :type="pinType"
     @complete="handleComplete"
   >
-    <div class="relative flex w-full">
-      <PinInputGroup class="mr-2">
+    <div :dir="direction" class="relative flex w-full flex-wrap">
+      <PinInputGroup class="me-2">
         <PinInputSlot
           v-for="(item, index) in codeLength"
           :key="item"
