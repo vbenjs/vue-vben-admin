@@ -102,7 +102,7 @@ const direction = useDocumentDirection();
     :type="pinType"
     @complete="handleComplete"
   >
-    <div :dir="direction" class="relative flex w-full">
+    <div :dir="direction" class="relative flex w-full flex-wrap">
       <PinInputGroup class="me-2">
         <PinInputSlot
           v-for="(item, index) in codeLength"
