@@ -60,7 +60,7 @@ catalog:
   '@nolebase/vitepress-plugin-git-changelog': ^2.21.1
   '@playwright/test': ^1.64.1
   '@pnpm/workspace.read-manifest': ^1000.3.1
-  '@stylistic/stylelint-plugin': ^5.3.1
+  '@stylistic/stylelint-plugin': ^6.0.2
   '@tailwindcss/typography': ^0.5.20
   '@tailwindcss/vite': ^4.3.5
   '@tanstack/store': ^0.11.2
