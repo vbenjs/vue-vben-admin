@@ -33,6 +33,15 @@ let initializing: Promise<void> | undefined;
 let committing = false;
 let disconnect: (() => void) | undefined;
 
+const RTL_LANGUAGES = new Set(['ar', 'fa', 'he', 'ur']);
+
+/** Text direction for a locale id such as `ar-EG`. */
+export function localeDirection(lang: string): 'ltr' | 'rtl' {
+  return RTL_LANGUAGES.has(lang.split('-')[0]?.toLowerCase() ?? '')
+    ? 'rtl'
+    : 'ltr';
+}
+
 function defaultLocale() {
   return options.defaultLocale ?? 'zh-CN';
 }
@@ -105,7 +114,10 @@ function commit(
     }
     throw error;
   }
-  if (typeof document !== 'undefined') document.documentElement.lang = lang;
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = localeDirection(lang);
+  }
   i18n.global.locale.value = lang;
   publish?.();
   notify(() => options.onLocaleChanged?.(lang));

@@ -1,0 +1,165 @@
+{
+  "formRules": {
+    "required": "الرجاء إدخال {0}",
+    "selectRequired": "الرجاء اختيار {0}",
+    "minLength": "يجب ألا يقل عدد أحرف {0} عن {1}",
+    "maxLength": "يجب ألا يزيد عدد أحرف {0} عن {1}",
+    "length": "يجب أن يكون عدد أحرف {0} هو {1}",
+    "alreadyExists": "{0} `{1}` موجود بالفعل",
+    "startWith": "يجب أن يبدأ {0} بـ `{1}`",
+    "invalidURL": "الرجاء إدخال رابط صحيح",
+    "sizeLimit": "لا يمكن أن يتجاوز حجم الملف {0} ميغابايت",
+    "previewWarning": "تعذر فتح الملف، لا يوجد رابط أو عنوان معاينة متاح"
+  },
+  "actionTitle": {
+    "edit": "تعديل {0}",
+    "create": "إنشاء {0}",
+    "delete": "حذف {0}",
+    "view": "عرض {0}"
+  },
+  "actionMessage": {
+    "deleteConfirm": "هل أنت متأكد من حذف {0}؟",
+    "deleting": "جارٍ حذف {0} ...",
+    "deleteSuccess": "تم حذف {0} بنجاح",
+    "operationSuccess": "تمت العملية بنجاح",
+    "operationFailed": "فشلت العملية"
+  },
+  "placeholder": {
+    "input": "الرجاء الإدخال",
+    "select": "الرجاء الاختيار",
+    "upload": "اضغط للرفع"
+  },
+  "captcha": {
+    "title": "يرجى إكمال التحقق الأمني",
+    "sliderSuccessText": "تم التحقق",
+    "sliderDefaultText": "اسحب المنزلق",
+    "alt": "يدعم قيمة الخاصية src لوسم img",
+    "sliderRotateDefaultTip": "اضغط على الصورة للتحديث",
+    "sliderTranslateDefaultTip": "اضغط على الصورة للتحديث",
+    "sliderRotateFailTip": "فشل التحقق",
+    "sliderRotateSuccessTip": "نجح التحقق، واستغرق {0} ثانية",
+    "sliderTranslateFailTip": "فشل التحقق",
+    "sliderTranslateSuccessTip": "نجح التحقق، واستغرق {0} ثانية",
+    "refreshAriaLabel": "تحديث رمز التحقق",
+    "confirmAriaLabel": "تأكيد الاختيار",
+    "confirm": "تأكيد",
+    "pointAriaLabel": "نقطة النقر",
+    "clickInOrder": "الرجاء النقر بالترتيب"
+  },
+  "iconPicker": {
+    "placeholder": "اختر أيقونة",
+    "search": "ابحث عن أيقونة..."
+  },
+  "jsonViewer": {
+    "copy": "نسخ",
+    "copied": "تم النسخ"
+  },
+  "crop": {
+    "title": "قص الصورة",
+    "titleTip": "نسبة القص {0}",
+    "confirm": "قص",
+    "cancel": "إلغاء القص",
+    "errorTip": "حدث خطأ أثناء القص"
+  },
+  "tiptap": {
+    "placeholder": "الرجاء إدخال المحتوى...",
+    "prompts": {
+      "image": "أدخل رابط الصورة",
+      "link": "أدخل عنوان الرابط"
+    },
+    "toolbar": {
+      "bold": "عريض",
+      "italic": "مائل",
+      "underline": "تسطير",
+      "strike": "شطب النص",
+      "code": "كود",
+      "codeBlock": "كتلة كود",
+      "heading": "عنوان",
+      "paragraph": "فقرة",
+      "heading1": "H1",
+      "heading2": "H2",
+      "heading3": "H3",
+      "heading4": "H4",
+      "bulletList": "نقاط",
+      "orderedList": "ترقيم",
+      "blockquote": "اقتباس",
+      "link": "رابط",
+      "unlink": "إزالة الرابط",
+      "image": "صورة",
+      "imageUrl": "رابط الصورة",
+      "imageUpload": "رفع صورة",
+      "textColor": "لون النص",
+      "highlightColor": "لون التظليل",
+      "alignLeft": "يسار",
+      "alignCenter": "وسط",
+      "alignRight": "يمين",
+      "preview": "معاينة",
+      "undo": "تراجع",
+      "redo": "إعادة",
+      "clear": "مسح"
+    },
+    "upload": {
+      "fileTooLarge": "حجم الملف يتجاوز الحد المسموح",
+      "fileTypeNotAllowed": "نوع الملف غير مسموح به",
+      "onlySingleImage": "يُسمح برفع صورة واحدة فقط، وتم اختيار الأولى",
+      "uploadFailed": "فشل الرفع"
+    }
+  },
+  "fallback": {
+    "pageNotFound": "عذراً! الصفحة غير موجودة",
+    "pageNotFoundDesc": "عذراً، لم نتمكن من العثور على الصفحة التي تبحث عنها.",
+    "forbidden": "عذراً! تم رفض الوصول",
+    "forbiddenDesc": "عذراً، ليست لديك صلاحية الوصول إلى هذه الصفحة.",
+    "internalError": "عذراً! حدث خطأ ما",
+    "internalErrorDesc": "عذراً، واجه الخادم خطأً.",
+    "offline": "صفحة بدون اتصال",
+    "offlineError": "عذراً! خطأ في الشبكة",
+    "offlineErrorDesc": "عذراً، تعذر الاتصال بالإنترنت. تحقق من اتصالك.",
+    "comingSoon": "قريباً",
+    "http": {
+      "requestTimeout": "انتهت مهلة الطلب. يرجى المحاولة لاحقاً.",
+      "networkError": "حدث خطأ في الشبكة. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.",
+      "badRequest": "طلب غير صالح. يرجى مراجعة المدخلات والمحاولة مرة أخرى.",
+      "unauthorized": "غير مصرح لك. يرجى تسجيل الدخول للمتابعة.",
+      "forbidden": "ممنوع. ليست لديك صلاحية الوصول إلى هذا المورد.",
+      "notFound": "غير موجود. تعذر العثور على المورد المطلوب.",
+      "internalServerError": "خطأ داخلي في الخادم. حدث خطأ من جهتنا، يرجى المحاولة لاحقاً."
+    }
+  },
+  "widgets": {
+    "document": "المستندات",
+    "qa": "الأسئلة والأجوبة",
+    "setting": "الإعدادات",
+    "logoutTip": "هل تريد تسجيل الخروج؟",
+    "viewAll": "عرض جميع الرسائل",
+    "notifications": "الإشعارات",
+    "markAllAsRead": "وضع علامة «مقروء» على جميع الإشعارات",
+    "clearNotifications": "مسح",
+    "checkUpdatesTitle": "يتوفر إصدار جديد",
+    "checkUpdatesDescription": "اضغط للتحديث والحصول على أحدث إصدار",
+    "search": {
+      "title": "بحث",
+      "searchNavigate": "بحث وتنقل",
+      "select": "اختيار",
+      "navigate": "تنقل",
+      "close": "إغلاق",
+      "noResults": "لم يتم العثور على نتائج بحث",
+      "noRecent": "لا يوجد سجل بحث",
+      "recent": "سجل البحث"
+    },
+    "lockScreen": {
+      "title": "قفل الشاشة",
+      "screenButton": "قفل",
+      "password": "كلمة المرور",
+      "placeholder": "الرجاء إدخال كلمة المرور",
+      "unlock": "اضغط لفتح القفل",
+      "errorPasswordTip": "كلمة المرور غير صحيحة، يرجى إعادة الإدخال",
+      "backToLogin": "العودة إلى تسجيل الدخول",
+      "entry": "الدخول إلى النظام"
+    },
+    "timezone": {
+      "setTimezone": "تعيين المنطقة الزمنية",
+      "setSuccess": "تم تعيين المنطقة الزمنية بنجاح"
+    }
+  }
+}

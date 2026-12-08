@@ -489,3 +489,12 @@
   --input: 220 13% 91%;
   --ring: 224 71.4% 4.1%;
 }
+
+/* Arabic UI: Noto Sans Arabic (OFL, bundled in ../fonts), then system fonts. */
+:root:lang(ar) {
+  --font-family:
+    'Noto Sans Arabic', system-ui, 'Segoe UI', tahoma, arial, sans-serif;
+
+  line-height: 1.7;
+  letter-spacing: 0;
+}
