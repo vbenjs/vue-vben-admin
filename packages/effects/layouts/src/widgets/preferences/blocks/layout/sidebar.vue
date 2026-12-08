@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import type { LayoutType } from '@vben/types';
 
-import { onMounted } from 'vue';
+import { computed } from 'vue';
 
 import { $t } from '@vben/locales';
 
 import CheckboxItem from '../checkbox-item.vue';
 import NumberFieldItem from '../number-field-item.vue';
 import SwitchItem from '../switch-item.vue';
+import {
+  resolveSidebarButtons,
+  resolveSidebarButtonVisibility,
+} from './sidebar-buttons';
 
 defineProps<{ currentLayout?: LayoutType; disabled: boolean }>();
 
@@ -25,28 +29,26 @@ const sidebarDraggable = defineModel<boolean>('sidebarDraggable');
 const sidebarCollapsed = defineModel<boolean>('sidebarCollapsed');
 const sidebarExpandOnHover = defineModel<boolean>('sidebarExpandOnHover');
 
-const sidebarButtons = defineModel<string[]>('sidebarButtons', {
-  default: () => [],
-});
 const sidebarCollapsedButton = defineModel<boolean>('sidebarCollapsedButton');
 const sidebarFixedButton = defineModel<boolean>('sidebarFixedButton');
 
-onMounted(() => {
-  if (
-    sidebarCollapsedButton.value &&
-    !sidebarButtons.value.includes('collapsed')
-  ) {
-    sidebarButtons.value.push('collapsed');
-  }
-  if (sidebarFixedButton.value && !sidebarButtons.value.includes('fixed')) {
-    sidebarButtons.value.push('fixed');
-  }
+/**
+ * “显示按钮”复选框直接由持久化的按钮可见性偏好派生，
+ * 保证复选框状态与侧边栏上真实渲染的按钮始终一致（#8549）。
+ */
+const sidebarButtons = computed({
+  get: () =>
+    resolveSidebarButtons({
+      collapsedButton: sidebarCollapsedButton.value,
+      fixedButton: sidebarFixedButton.value,
+    }),
+  set: (value?: string[]) => {
+    const { collapsedButton, fixedButton } =
+      resolveSidebarButtonVisibility(value);
+    sidebarCollapsedButton.value = collapsedButton;
+    sidebarFixedButton.value = fixedButton;
+  },
 });
-
-const handleCheckboxChange = () => {
-  sidebarCollapsedButton.value = !!sidebarButtons.value.includes('collapsed');
-  sidebarFixedButton.value = !!sidebarButtons.value.includes('fixed');
-};
 </script>
 
 <template>
@@ -92,7 +94,6 @@ const handleCheckboxChange = () => {
     ]"
     multiple
     v-model="sidebarButtons"
-    :on-btn-click="handleCheckboxChange"
   >
     {{ $t('preferences.sidebar.buttons') }}
   </CheckboxItem>
