@@ -3,6 +3,8 @@
   "version": "0.2",
   "language": "en,en-US",
   "allowCompoundWords": true,
+  "dictionaries": ["fonts"],
+  "ignoreRegExpList": ["/\\p{Script=Arabic}+/gu"],
   "words": [
     "acmr",
     "antd",
