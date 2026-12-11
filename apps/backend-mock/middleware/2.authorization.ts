@@ -8,7 +8,6 @@ export default defineEventHandler((event) => {
 
   if (
     shouldForbidAdminRead({
-      method: event.method,
       path: event.path,
       roles: userinfo?.roles,
     })
