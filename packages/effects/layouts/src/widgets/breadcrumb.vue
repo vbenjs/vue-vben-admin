@@ -37,7 +37,7 @@ const breadcrumbs = computed((): IBreadcrumb[] => {
   return buildBreadcrumbItems(matched, {
     hideWhenOnlyOne: props.hideWhenOnlyOne,
     showHome: props.showHome,
-    translate: $t,
+    translate: (key) => $t(key),
   });
 });
 
