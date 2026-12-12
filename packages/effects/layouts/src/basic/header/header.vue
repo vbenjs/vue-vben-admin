@@ -64,6 +64,7 @@ const {
   globalLockScreenShortcutKey,
   globalLogoutShortcutKey,
   globalSearchShortcutKey,
+  isMobile,
   preferencesButtonPosition,
 } = usePreferences();
 const slots = useSlots();
@@ -221,8 +222,10 @@ const rightSlots = computed(() => {
     }
   });
   // 最后追加用户下拉框，若是索引值超过1000时则固定在1000（适配用户按钮不在最后的场景）
-  const userDropdownIndex = Math.min(1000, nextIndex(list));
-  list.push({ index: userDropdownIndex, name: 'user-dropdown' });
+  if (!isMobile.value) {
+    const userDropdownIndex = Math.min(1000, nextIndex(list));
+    list.push({ index: userDropdownIndex, name: 'user-dropdown' });
+  }
   // 按照索引排序，保证插槽顺序
   return list.toSorted((a, b) => a.index - b.index);
 });
@@ -307,7 +310,15 @@ function clearPreferencesAndLogout() {
   >
     <slot name="menu"></slot>
   </div>
-  <div class="flex h-full min-w-0 shrink-0 items-center">
+  <div
+    :class="
+      isMobile
+        ? 'overflow-x-auto [scrollbar-width:none] [&>*]:shrink-0'
+        : 'shrink-0'
+    "
+    class="flex h-full min-w-0 items-center"
+    data-layout-region="header-actions"
+  >
     <template v-for="slot in rightSlots" :key="slot.name">
       <slot :name="slot.name">
         <template v-if="slot.name === 'global-search'">
@@ -391,6 +402,9 @@ function clearPreferencesAndLogout() {
         </template>
       </slot>
     </template>
+  </div>
+  <div v-if="isMobile && slots['user-dropdown']" class="shrink-0">
+    <slot name="user-dropdown"></slot>
   </div>
 </template>
 <style lang="scss" scoped>
