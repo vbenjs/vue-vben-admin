@@ -963,6 +963,8 @@ describe('useVbenForm integration', () => {
   });
 
   it('respects blur and change validation triggers', async () => {
+    // TanStack Form schedules async validation on a timer.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const [Form] = useVbenForm({
       schema: [
         {
@@ -983,19 +985,19 @@ describe('useVbenForm integration', () => {
     const input = wrapper.get('input');
 
     await input.setValue('');
-    await flushPromises();
+    await vi.runAllTimersAsync();
     expect(wrapper.text()).not.toContain('Name is required');
 
     await input.trigger('blur');
-    await flushPromises();
+    await vi.runAllTimersAsync();
     expect(wrapper.text()).toContain('Name is required');
 
     await input.setValue('Ada');
-    await flushPromises();
+    await vi.runAllTimersAsync();
     expect(wrapper.text()).not.toContain('Name is required');
 
     await input.trigger('blur');
-    await flushPromises();
+    await vi.runAllTimersAsync();
     expect(wrapper.text()).not.toContain('Name is required');
   });
 
@@ -1075,6 +1077,7 @@ describe('useVbenForm integration', () => {
   });
 
   it('does not expose raw values through native form submit events', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const onSubmit = vi.fn();
     const [Form, formApi] = useVbenForm({
       schema: [
@@ -1093,7 +1096,7 @@ describe('useVbenForm integration', () => {
 
     await formApi.setFieldValue('name', ' raw ');
     await wrapper.get('form').trigger('submit');
-    await flushPromises();
+    await vi.runAllTimersAsync();
 
     expect(onSubmit).toHaveBeenCalledOnce();
     expect(onSubmit).toHaveBeenCalledWith(undefined);
