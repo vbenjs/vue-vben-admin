@@ -499,6 +499,39 @@ test('keeps all header modes bound to the layout scroll container', async ({
   }
 });
 
+test('keeps the mobile header and tab bar in the viewport', async ({
+  layoutPage,
+}) => {
+  await configureDesktopRolePage(layoutPage);
+  const header = layoutPage.locator('[data-layout-region="header"]');
+  const accountMenu = header
+    .locator('header button[aria-haspopup="menu"]')
+    .last();
+
+  for (const width of [390, 320]) {
+    await layoutPage.setViewportSize({ height: 844, width });
+    await expect(
+      layoutPage.locator('[data-layout-region="layout"]'),
+    ).toHaveAttribute('data-mobile', 'true');
+    await expect
+      .poll(async () => {
+        const rect = await header.boundingBox();
+        return rect && [rect.x, rect.width];
+      })
+      .toEqual([0, width]);
+    await expect(header.locator('section')).toBeInViewport({ ratio: 1 });
+    await expect(accountMenu).toBeInViewport({ ratio: 1 });
+  }
+
+  const actions = header.locator('[data-layout-region="header-actions"]');
+  const lastAction = actions.getByRole('button').last();
+  await lastAction.scrollIntoViewIfNeeded();
+  await expect(lastAction).toBeInViewport({ ratio: 1 });
+  await accountMenu.click();
+  await expect(layoutPage.getByRole('menu')).toBeVisible();
+  await layoutPage.keyboard.press('Escape');
+});
+
 test('animates the mobile sidebar without changing the desktop collapse state', async ({
   layoutPage,
 }) => {

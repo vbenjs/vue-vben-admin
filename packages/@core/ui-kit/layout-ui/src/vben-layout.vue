@@ -391,7 +391,10 @@ const headerWrapperStyle = computed((): CSSProperties => {
 
   return {
     height: isFullContent.value ? '0' : `${headerWrapperHeight.value}px`,
-    left: isMixedNav.value ? 0 : mainStyle.value.sidebarAndExtraWidth,
+    left:
+      props.isMobile || isMixedNav.value
+        ? 0
+        : mainStyle.value.sidebarAndExtraWidth,
     position: fixed ? 'fixed' : 'static',
     top: 0,
     transform: fixed
