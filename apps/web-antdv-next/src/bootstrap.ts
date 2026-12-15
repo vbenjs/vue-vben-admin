@@ -1,4 +1,4 @@
-import { createApp, watchEffect } from 'vue';
+import { createApp, effectScope, watchEffect } from 'vue';
 
 import { registerAccessDirective } from '@vben/access';
 import { registerLoadingDirective } from '@vben/common-ui/es/loading';
@@ -13,7 +13,7 @@ import { $t, setupI18n } from '#/locales';
 
 import { initComponentAdapter } from './adapter/component';
 import { initSetupVbenForm } from './adapter/form';
-import App from './app.vue';
+import App, { syncAntdGlobalConfig } from './app.vue';
 import { router } from './router';
 
 async function bootstrap(namespace: string) {
@@ -53,12 +53,19 @@ async function bootstrap(namespace: string) {
   const { initTippy } = await import('@vben/common-ui/es/tippy');
   initTippy(app);
 
-  // 配置路由及路由守卫
-  app.use(router);
+  // 在路由守卫触发前初始化全局主题配置，避免提前调用静态消息时因主题后置注入导致容器重建失效
+  const themeScope = effectScope();
+  themeScope.run(() => {
+    syncAntdGlobalConfig();
+  });
+  themeScope.stop();
 
   // 配置Motion插件
   const { MotionPlugin } = await import('@vben/plugins/motion');
   app.use(MotionPlugin);
+
+  // 配置路由及路由守卫
+  app.use(router);
 
   // 动态更新标题
   watchEffect(() => {
