@@ -136,6 +136,8 @@ describe('useVbenForm integration', () => {
   });
 
   it('uses model updates as the primary channel and preserves empty strings', async () => {
+    // TanStack Form schedules async validation on a timer.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const validateValue = vi.fn();
     const [Form, formApi] = useVbenForm({
       schema: [
@@ -155,7 +157,7 @@ describe('useVbenForm integration', () => {
     const initialValidationCount = validateValue.mock.calls.length;
 
     await wrapper.get('input').setValue('');
-    await flushPromises();
+    await vi.runAllTimersAsync();
 
     expect(await formApi.getValues()).toEqual({ name: '' });
     expect(validateValue).toHaveBeenCalledTimes(initialValidationCount + 1);
