@@ -35,8 +35,8 @@ async function mountLayout() {
     footerFixed: false,
     footerHeight: 32,
     headerHeight: 50,
-    headerMode: 'fixed' as 'auto-scroll' | 'fixed' | 'static',
-    layout: 'sidebar-nav' as 'full-content' | 'sidebar-nav',
+    headerMode: ref<'auto-scroll' | 'fixed' | 'static'>('fixed'),
+    layout: ref<'full-content' | 'sidebar-nav'>('sidebar-nav'),
     sidebarLogoVisible: true,
     tabbarEnable: true,
     tabbarHeight: 38,
@@ -46,7 +46,9 @@ async function mountLayout() {
     'content-overlay': () => h('div'),
   };
   app = createApp({ render: () => h(VbenLayout, { ...state }, slots) });
-  app.mount(document.body.appendChild(document.createElement('div')));
+  const host = document.createElement('div');
+  document.body.append(host);
+  app.mount(host);
   await nextTick();
   const el = sel('[data-layout-region="content-overlay"]');
   const scroll = sel('#__vben_layout_scroll');
