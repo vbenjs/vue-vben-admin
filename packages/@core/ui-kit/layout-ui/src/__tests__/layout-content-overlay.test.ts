@@ -1,5 +1,7 @@
 import type { App } from 'vue';
 
+import type { VbenLayoutProps } from '../vben-layout';
+
 import { createApp, h, nextTick, reactive, ref } from 'vue';
 
 import { CSS_VARIABLE_LAYOUT_FOOTER_HEIGHT } from '@vben-core/shared/constants';
@@ -30,13 +32,13 @@ async function scrollToY(el: HTMLElement, top: number) {
 }
 
 async function mountLayout() {
-  const state = reactive({
+  const state = reactive<VbenLayoutProps>({
     footerEnable: false,
     footerFixed: false,
     footerHeight: 32,
     headerHeight: 50,
-    headerMode: ref<'auto-scroll' | 'fixed' | 'static'>('fixed'),
-    layout: ref<'full-content' | 'sidebar-nav'>('sidebar-nav'),
+    headerMode: 'fixed',
+    layout: 'sidebar-nav',
     sidebarLogoVisible: true,
     tabbarEnable: true,
     tabbarHeight: 38,
