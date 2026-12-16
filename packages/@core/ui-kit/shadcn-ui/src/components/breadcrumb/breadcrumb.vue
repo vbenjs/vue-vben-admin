@@ -87,9 +87,7 @@ function handleClick(path?: string) {
                 {{ item.title }}
               </div>
             </BreadcrumbPage>
-            <BreadcrumbSeparator
-              v-if="index < breadcrumbs.length - 1 && !item.isHome"
-            />
+            <BreadcrumbSeparator v-if="index < breadcrumbs.length - 1" />
           </BreadcrumbItem>
         </template>
       </TransitionGroup>
