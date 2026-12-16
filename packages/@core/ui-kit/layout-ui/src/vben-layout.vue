@@ -481,10 +481,38 @@ watch(
   },
 );
 
+const contentOverlayTop = computed(() => {
+  if (isFullContent.value) {
+    return 0;
+  }
+  if (!headerFixed.value) {
+    return Math.max(0, headerWrapperHeight.value - scrollY.value);
+  }
+  return headerIsHidden.value ? 0 : headerWrapperHeight.value;
+});
+
+const contentOverlayBottom = computed(() => {
+  if (!props.footerEnable || !props.footerFixed || isFullContent.value) {
+    return 0;
+  }
+  return props.footerHeight;
+});
+
+const contentOverlayStyle = computed((): CSSProperties => {
+  return {
+    bottom: `${contentOverlayBottom.value}px`,
+    top: `${contentOverlayTop.value}px`,
+  };
+});
+
 watch(
-  () => props.footerHeight,
-  (height: number) => {
-    setLayoutFooterHeight(height);
+  [
+    () => props.footerEnable,
+    () => props.footerHeight,
+    () => isFullContent.value,
+  ],
+  ([enable, height, fullContent]) => {
+    setLayoutFooterHeight(enable && !fullContent ? height : 0);
   },
   {
     immediate: true,
@@ -720,10 +748,6 @@ const layoutStaticHeaderTarget = `#${idLayoutStaticHeader}`;
           :style="contentStyle"
         >
           <slot name="content"></slot>
-
-          <template #overlay>
-            <slot name="content-overlay"></slot>
-          </template>
         </LayoutContent>
 
         <LayoutFooter
@@ -736,6 +760,20 @@ const layoutStaticHeaderTarget = `#${idLayoutStaticHeader}`;
         >
           <slot name="footer"></slot>
         </LayoutFooter>
+      </div>
+
+      <div
+        v-if="$slots['content-overlay']"
+        data-layout-region="content-overlay"
+        :style="contentOverlayStyle"
+        class="pointer-events-none absolute right-0 left-0 z-150 min-h-0"
+      >
+        <div
+          data-layout-region="overlay-viewport"
+          class="pointer-events-none relative size-full min-h-0"
+        >
+          <slot name="content-overlay"></slot>
+        </div>
       </div>
     </div>
     <slot name="extra"></slot>
