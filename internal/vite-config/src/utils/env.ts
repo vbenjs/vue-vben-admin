@@ -12,6 +12,14 @@ const getBoolean = (value: string | undefined) => value === 'true';
 const getString = (value: string | undefined, fallback: string) =>
   value ?? fallback;
 
+/**
+ * An empty value has to count as "not set": `VITE_DEV_HOST=` in a .env file
+ * parses to an empty string, and Vite listens on 0.0.0.0 for `host: ''`, which
+ * would silently undo the loopback default.
+ */
+const getNonEmptyString = (value: string | undefined, fallback: string) =>
+  value?.trim() || fallback;
+
 const getNumber = (value: string | undefined, fallback: number) =>
   Number(value) || fallback;
 
@@ -38,7 +46,7 @@ async function loadEnv<T = Record<string, string>>(
   match = 'VITE_GLOB_',
   confFiles = getConfFiles(),
 ) {
-  let envConfig = {};
+  let envConfig: Record<string, string> = {};
 
   for (const confFile of confFiles) {
     try {
@@ -55,6 +63,17 @@ async function loadEnv<T = Record<string, string>>(
     }
   }
   const reg = new RegExp(`^(${match})`);
+  // Variables exported in the shell win over the same key in a .env file,
+  // matching Vite's own loadEnv(), so `VITE_DEV_HOST=0.0.0.0 pnpm dev` works
+  // without editing any file. Blank values are ignored instead of overwriting
+  // the file, because `VITE_DEV_HOST='   '` would otherwise shadow a host the
+  // .env file sets and fall back to the loopback default.
+  Object.keys(process.env).forEach((key) => {
+    const value = process.env[key]?.trim();
+    if (reg.test(key) && value) {
+      envConfig[key] = value;
+    }
+  });
   Object.keys(envConfig).forEach((key) => {
     if (!reg.test(key)) {
       Reflect.deleteProperty(envConfig, key);
@@ -70,6 +89,7 @@ async function loadAndConvertEnv(
   Partial<ApplicationPluginOptions> & {
     appTitle: string;
     base: string;
+    devHost: string;
     port: number;
   }
 > {
@@ -81,6 +101,7 @@ async function loadAndConvertEnv(
     VITE_BASE,
     VITE_COMPRESS,
     VITE_DEVTOOLS,
+    VITE_DEV_HOST,
     VITE_INJECT_APP_LOADING,
     VITE_NITRO_MOCK,
     VITE_PORT,
@@ -98,6 +119,7 @@ async function loadAndConvertEnv(
     base: getString(VITE_BASE, '/'),
     compress: compressTypes.length > 0,
     compressTypes,
+    devHost: getNonEmptyString(VITE_DEV_HOST, '127.0.0.1'),
     devtools: getBoolean(VITE_DEVTOOLS),
     injectAppLoading: getBoolean(VITE_INJECT_APP_LOADING),
     nitroMock: getBoolean(VITE_NITRO_MOCK),

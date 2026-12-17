@@ -17,7 +17,8 @@ import { getCommonConfig } from './common';
 function defineApplicationConfig(userConfigPromise?: DefineApplicationOptions) {
   return defineConfig(async (config) => {
     const options = await userConfigPromise?.(config);
-    const { appTitle, base, port, ...envConfig } = await loadAndConvertEnv();
+    const { appTitle, base, devHost, port, ...envConfig } =
+      await loadAndConvertEnv();
     const { command, mode } = config;
     const { application = {}, vite = {} } = options || {};
     const root = process.cwd();
@@ -77,7 +78,12 @@ function defineApplicationConfig(userConfigPromise?: DefineApplicationOptions) {
       css: createCssOptions(injectGlobalScss),
       plugins,
       server: {
-        host: true,
+        // The dev server answers /@fs/ requests for every file below the project
+        // root, so it must not listen on all interfaces by default. Opt in with
+        // VITE_DEV_HOST=0.0.0.0 (in a .env file or exported in the shell) when
+        // the app has to be reachable from a device or another machine on the
+        // network.
+        host: devHost,
         port,
         warmup: {
           // 预热文件
