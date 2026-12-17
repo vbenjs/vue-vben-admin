@@ -80,8 +80,9 @@ function defineApplicationConfig(userConfigPromise?: DefineApplicationOptions) {
       server: {
         // The dev server answers /@fs/ requests for every file below the project
         // root, so it must not listen on all interfaces by default. Opt in with
-        // VITE_DEV_HOST=0.0.0.0 when the app has to be reachable from a device
-        // or another machine on the network.
+        // VITE_DEV_HOST=0.0.0.0 (in a .env file or exported in the shell) when
+        // the app has to be reachable from a device or another machine on the
+        // network.
         host: devHost,
         port,
         warmup: {
