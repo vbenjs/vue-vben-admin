@@ -2,14 +2,22 @@ import type { EventHandlerRequest, H3Event } from 'h3';
 
 import type { UserInfo } from './mock-data';
 
+import { randomBytes } from 'node:crypto';
+
 import { getHeader } from 'h3';
 import jwt from 'jsonwebtoken';
 
 import { MOCK_USERS } from './mock-data';
 
-// TODO: Replace with your own secret key
-const ACCESS_TOKEN_SECRET = 'access_token_secret';
-const REFRESH_TOKEN_SECRET = 'refresh_token_secret';
+/**
+ * The mock backend is for local development only and must never be deployed.
+ * The secrets come from the environment; when they are not set, a random
+ * value per process is used so tokens can not be forged with a known secret.
+ */
+const ACCESS_TOKEN_SECRET =
+  process.env.ACCESS_TOKEN_SECRET || randomBytes(32).toString('hex');
+const REFRESH_TOKEN_SECRET =
+  process.env.REFRESH_TOKEN_SECRET || randomBytes(32).toString('hex');
 
 export interface UserPayload extends UserInfo {
   iat: number;
