@@ -70,6 +70,7 @@ async function loadAndConvertEnv(
   Partial<ApplicationPluginOptions> & {
     appTitle: string;
     base: string;
+    devHost: string;
     port: number;
   }
 > {
@@ -81,6 +82,7 @@ async function loadAndConvertEnv(
     VITE_BASE,
     VITE_COMPRESS,
     VITE_DEVTOOLS,
+    VITE_DEV_HOST,
     VITE_INJECT_APP_LOADING,
     VITE_NITRO_MOCK,
     VITE_PORT,
@@ -98,6 +100,7 @@ async function loadAndConvertEnv(
     base: getString(VITE_BASE, '/'),
     compress: compressTypes.length > 0,
     compressTypes,
+    devHost: getString(VITE_DEV_HOST, '127.0.0.1'),
     devtools: getBoolean(VITE_DEVTOOLS),
     injectAppLoading: getBoolean(VITE_INJECT_APP_LOADING),
     nitroMock: getBoolean(VITE_NITRO_MOCK),
