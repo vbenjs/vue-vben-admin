@@ -2,14 +2,42 @@ import type { EventHandlerRequest, H3Event } from 'h3';
 
 import type { UserInfo } from './mock-data';
 
+import { randomBytes } from 'node:crypto';
+import process from 'node:process';
+
 import { getHeader } from 'h3';
 import jwt from 'jsonwebtoken';
 
 import { MOCK_USERS } from './mock-data';
 
-// TODO: Replace with your own secret key
-const ACCESS_TOKEN_SECRET = 'access_token_secret';
-const REFRESH_TOKEN_SECRET = 'refresh_token_secret';
+const secretCache = new Map<string, string>();
+
+/**
+ * Resolves a signing secret from the environment.
+ *
+ * Fixed secrets shipped in the repository let anyone who reads the source
+ * forge tokens for a running mock backend. Without an environment variable a
+ * random secret is generated for the current process instead, so local
+ * development keeps working and tokens from a previous run are rejected.
+ */
+export function resolveJwtSecret(name: string): string {
+  const cached = secretCache.get(name);
+  if (cached) {
+    return cached;
+  }
+  const configured = process.env[name]?.trim();
+  const secret = configured || randomBytes(32).toString('hex');
+  if (!configured) {
+    console.warn(
+      `[backend-mock] ${name} is not set, using a random secret for this process. Tokens issued before a restart will be rejected.`,
+    );
+  }
+  secretCache.set(name, secret);
+  return secret;
+}
+
+const ACCESS_TOKEN_SECRET = resolveJwtSecret('ACCESS_TOKEN_SECRET');
+const REFRESH_TOKEN_SECRET = resolveJwtSecret('REFRESH_TOKEN_SECRET');
 
 export interface UserPayload extends UserInfo {
   iat: number;
