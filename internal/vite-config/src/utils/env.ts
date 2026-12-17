@@ -65,9 +65,11 @@ async function loadEnv<T = Record<string, string>>(
   const reg = new RegExp(`^(${match})`);
   // Variables exported in the shell win over the same key in a .env file,
   // matching Vite's own loadEnv(), so `VITE_DEV_HOST=0.0.0.0 pnpm dev` works
-  // without editing any file. Empty values are ignored and fall back to files.
+  // without editing any file. Blank values are ignored instead of overwriting
+  // the file, because `VITE_DEV_HOST='   '` would otherwise shadow a host the
+  // .env file sets and fall back to the loopback default.
   Object.keys(process.env).forEach((key) => {
-    const value = process.env[key];
+    const value = process.env[key]?.trim();
     if (reg.test(key) && value) {
       envConfig[key] = value;
     }

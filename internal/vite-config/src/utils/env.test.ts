@@ -97,6 +97,17 @@ describe('loadAndConvertEnv', () => {
     expect(devHost).toBe('127.0.0.1');
   });
 
+  it('keeps the .env host when the shell exports blanks for the same key', async () => {
+    // A blank shell value is not an override: dropping it must not shadow the
+    // host the .env file configures.
+    await useEnvFile('VITE_DEV_HOST=0.0.0.0\n');
+    process.env.VITE_DEV_HOST = '   ';
+
+    const { devHost } = await loadAndConvertEnv('VITE_', ['.env']);
+
+    expect(devHost).toBe('0.0.0.0');
+  });
+
   it('reads VITE_DEV_HOST exported in the shell when no .env file sets it', async () => {
     await useEnvFile('VITE_PORT=5666\n');
     process.env.VITE_DEV_HOST = '0.0.0.0';
