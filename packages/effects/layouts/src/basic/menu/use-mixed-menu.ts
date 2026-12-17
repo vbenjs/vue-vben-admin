@@ -28,7 +28,24 @@ function useMixedMenu() {
         isHeaderMixedNav.value),
   );
 
+  /**
+   * 当前路由是否要求隐藏侧边栏（meta.hideSidebar）。
+   * 路由 meta 沿匹配链合并，因此子路由会继承父路由的声明。
+   */
+  const hideSidebar = computed(() => Boolean(route.meta?.hideSidebar));
+
+  /**
+   * 顶栏的「折叠/展开侧边栏」按钮是否可用。
+   * 侧边栏被路由隐藏时按钮没有意义，一并隐藏。
+   */
+  const headerToggleSidebar = computed(
+    () => preferences.widget.sidebarToggle && !hideSidebar.value,
+  );
+
   const sidebarVisible = computed(() => {
+    if (hideSidebar.value) {
+      return false;
+    }
     const enableSidebar = preferences.sidebar.enable;
     if (needSplit.value) {
       return enableSidebar && splitSideMenus.value.length > 0;
@@ -174,6 +191,8 @@ function useMixedMenu() {
     sidebarMenus,
     mixHeaderMenus,
     mixExtraMenus,
+    headerToggleSidebar,
+    hideSidebar,
     sidebarVisible,
   };
 }

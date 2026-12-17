@@ -365,6 +365,11 @@ interface RouteMeta {
    */
   hideInMenu?: boolean;
   /**
+   * 当前路由隐藏侧边栏，顶栏、标签页与面包屑保持不变
+   * @default false
+   */
+  hideSidebar?: boolean;
+  /**
    * 当前路由在标签页不展现
    * @default false
    */
@@ -462,6 +467,13 @@ interface RouteMeta {
 - 默认值：`false`
 
 用于配置页面是否在菜单中隐藏，隐藏后页面不会在菜单中显示。
+
+### hideSidebar
+
+- 类型：`boolean`
+- 默认值：`false`
+
+用于配置页面是否隐藏侧边栏。隐藏后顶栏、标签页与面包屑保持不变，顶栏的「折叠/展开侧边栏」按钮也会一并隐藏；该配置不修改也不持久化用户偏好，子路由会继承父路由的声明。
 
 ### hideInTab
 
