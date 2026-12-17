@@ -40,8 +40,12 @@ describe('jwt secrets', () => {
     const accessToken = generateAccessToken(user);
     const refreshToken = generateRefreshToken(user);
 
-    expect(() => jwt.verify(accessToken, 'access_token_secret')).toThrow();
-    expect(() => jwt.verify(refreshToken, 'refresh_token_secret')).toThrow();
+    expect(() => jwt.verify(accessToken, 'access_token_secret')).toThrow(
+      'invalid signature',
+    );
+    expect(() => jwt.verify(refreshToken, 'refresh_token_secret')).toThrow(
+      'invalid signature',
+    );
   });
 
   it('verifies tokens with the generated per-process secret', async () => {
