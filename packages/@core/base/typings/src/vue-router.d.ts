@@ -74,6 +74,11 @@ interface VbenRouteMeta {
    */
   hideInMenu?: boolean;
   /**
+   * 当前路由隐藏侧边栏，顶栏、标签页与面包屑保持不变
+   * @default false
+   */
+  hideSidebar?: boolean;
+  /**
    * 当前路由在标签页不展现
    * @default false
    */

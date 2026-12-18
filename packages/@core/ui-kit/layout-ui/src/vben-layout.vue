@@ -262,7 +262,8 @@ const showSidebar = computed(() => {
  * 遮罩可见性
  */
 const maskVisible = computed(
-  () => !activeSidebarCollapse.value && props.isMobile,
+  () =>
+    !activeSidebarCollapse.value && props.isMobile && sidebarEnableState.value,
 );
 
 const mainStyle = computed(() => {
@@ -446,12 +447,13 @@ const sidebarHeaderHeight = computed(() => {
 
 const showHeaderToggleButton = computed(() => {
   return (
-    props.isMobile ||
-    (props.headerToggleSidebarButton &&
-      isSideMode.value &&
-      !isSidebarMixedNav.value &&
-      !isMixedNav.value &&
-      !props.isMobile)
+    sidebarEnableState.value &&
+    (props.isMobile ||
+      (props.headerToggleSidebarButton &&
+        isSideMode.value &&
+        !isSidebarMixedNav.value &&
+        !isMixedNav.value &&
+        !props.isMobile))
   );
 });
 
@@ -468,6 +470,15 @@ watch(
   },
   {
     immediate: true,
+  },
+);
+
+watch(
+  () => sidebarEnableState.value,
+  (enabled) => {
+    if (!enabled) {
+      mobileSidebarOpen.value = false;
+    }
   },
 );
 

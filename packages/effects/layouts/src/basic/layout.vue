@@ -172,6 +172,7 @@ const {
   sidebarActive,
   sidebarMenus,
   mixHeaderMenus,
+  headerToggleSidebar,
   sidebarVisible,
 } = useMixedMenu();
 
@@ -270,7 +271,7 @@ const headerSlots = computed(() => {
     :header-hidden="preferences.header.hidden"
     :header-mode="preferences.header.mode"
     :header-theme="headerTheme"
-    :header-toggle-sidebar-button="preferences.widget.sidebarToggle"
+    :header-toggle-sidebar-button="headerToggleSidebar"
     :header-visible="preferences.header.enable"
     :is-mobile="preferences.app.isMobile"
     :layout="layout"

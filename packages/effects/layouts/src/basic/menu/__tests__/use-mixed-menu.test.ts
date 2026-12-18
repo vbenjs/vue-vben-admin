@@ -14,6 +14,7 @@ vi.mock('@vben/preferences', async () => {
     preferences: {
       navigation: { split: true },
       sidebar: { autoActivateChild: false, enable: true },
+      widget: { sidebarToggle: true },
     },
     usePreferences: () => ({
       isHeaderMixedNav: ref(false),
@@ -147,6 +148,52 @@ describe('useMixedMenu', () => {
 
       expect(api.headerActive.value).toBe('/demos');
       expect(api.sidebarMenus.value[0]?.path).toBe('/demos/example');
+    } finally {
+      cleanup();
+    }
+  });
+
+  it('当前路由声明 hideSidebar 时隐藏侧边栏，顶栏菜单保持不变', async () => {
+    try {
+      storeHolder.accessMenus = createMenus();
+      setRoute('/system/user');
+      const api = mountMixedMenu();
+      await nextTick();
+      expect(api.sidebarVisible.value).toBe(true);
+      expect(api.hideSidebar.value).toBe(false);
+      expect(api.headerToggleSidebar.value).toBe(true);
+
+      // 就地改 meta，模拟导航到声明 hideSidebar 的路由。
+      routeHolder.current.meta = { hideSidebar: true };
+      await nextTick();
+
+      expect(api.hideSidebar.value).toBe(true);
+      expect(api.sidebarVisible.value).toBe(false);
+      // 侧边栏不存在时顶栏的折叠按钮也没有意义
+      expect(api.headerToggleSidebar.value).toBe(false);
+      // 只隐藏侧边栏，顶栏菜单与激活项不受影响
+      expect(api.headerActive.value).toBe('/system');
+      expect(api.headerMenus.value.map((item) => item.path)).toContain(
+        '/system',
+      );
+    } finally {
+      cleanup();
+    }
+  });
+
+  it('离开声明 hideSidebar 的路由后侧边栏恢复', async () => {
+    try {
+      storeHolder.accessMenus = createMenus();
+      setRoute('/system/user', { hideSidebar: true });
+      const api = mountMixedMenu();
+      await nextTick();
+      expect(api.sidebarVisible.value).toBe(false);
+
+      routeHolder.current.meta = {};
+      await nextTick();
+
+      expect(api.sidebarVisible.value).toBe(true);
+      expect(api.sidebarMenus.value).toHaveLength(1);
     } finally {
       cleanup();
     }

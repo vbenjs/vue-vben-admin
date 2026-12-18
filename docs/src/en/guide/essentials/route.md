@@ -368,6 +368,11 @@ interface RouteMeta {
    */
   hideInMenu?: boolean;
   /**
+   * The current route hides the sidebar, while the header, tabs and breadcrumb stay visible
+   * @default false
+   */
+  hideSidebar?: boolean;
+  /**
    * The current route is not displayed in the tab
    * @default false
    */
@@ -461,6 +466,13 @@ Used to configure whether the page cache is enabled. When enabled, the page will
 - Default: `false`
 
 Used to configure whether the page is hidden in the menu. When hidden, the page will not be displayed in the menu.
+
+### hideSidebar
+
+- Type: `boolean`
+- Default: `false`
+
+Used to configure whether the page hides the sidebar. The header, tabs and breadcrumb stay visible, and the header sidebar toggle button is hidden as well. The setting neither changes nor persists the user preferences, and child routes inherit it.
 
 ### hideInTab
 
