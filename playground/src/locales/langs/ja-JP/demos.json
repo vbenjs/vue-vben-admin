@@ -1,0 +1,131 @@
+{
+  "title": "デモ",
+  "access": {
+    "frontendPermissions": "フロントエンド権限",
+    "backendPermissions": "バックエンド権限",
+    "pageAccess": "ページアクセス",
+    "buttonControl": "ボタン制御",
+    "menuVisible403": "メニュー表示（403）",
+    "superVisible": "スーパーユーザーに表示",
+    "adminVisible": "管理者に表示",
+    "userVisible": "ユーザーに表示"
+  },
+  "nested": {
+    "title": "ネストメニュー",
+    "menu1": "メニュー 1",
+    "menu2": "メニュー 2",
+    "menu2_1": "メニュー 2-1",
+    "menu3": "メニュー 3",
+    "menu3_1": "メニュー 3-1",
+    "menu3_2": "メニュー 3-2",
+    "menu3_2_1": "メニュー 3-2-1"
+  },
+  "outside": {
+    "title": "外部ページ",
+    "embedded": "埋め込み",
+    "externalLink": "外部リンク"
+  },
+  "badge": {
+    "title": "メニューバッジ",
+    "dot": "ドットバッジ",
+    "text": "テキストバッジ",
+    "color": "バッジの色"
+  },
+  "activeIcon": {
+    "title": "アクティブメニューアイコン",
+    "children": "子要素のアクティブアイコン"
+  },
+  "fallback": {
+    "title": "フォールバックページ"
+  },
+  "features": {
+    "title": "機能",
+    "hideChildrenInMenu": "メニューの子要素を隠す",
+    "loginExpired": "ログイン期限切れ",
+    "icons": "アイコン",
+    "watermark": "透かし",
+    "preferencesExtension": "設定の拡張",
+    "tabs": "タブ",
+    "tabDetail": "タブ詳細ページ",
+    "fullScreen": "フルスクリーン",
+    "clipboard": "クリップボード",
+    "menuWithQuery": "クエリ付きメニュー",
+    "openInNewWindow": "新しいウィンドウで開く",
+    "fileDownload": "ファイルダウンロード",
+    "requestParamsSerializer": "リクエストパラメータのシリアライザ"
+  },
+  "preferencesExtensionDemo": {
+    "description": "このページは playground アプリで定義された拡張設定を直接使用しています。右上の「設定 → Playground 拡張」から変更するか、下のプリセットボタンをクリックすると、ページがリアルタイムに更新されます。",
+    "currentConfig": "現在の拡張設定",
+    "currentTitle": "現在のタイトル: {title}",
+    "currentDescription": "デフォルトで {count} 件のタスクを表示しています。クイックアクションは{quickActionText}。現在のハイライトトーンは “{tone}” です。",
+    "showQuickActions": "表示中",
+    "hideQuickActions": "非表示",
+    "boardDescription": "これは実際の使用例です。ページタイトル、アクションエリア、表示行数、ハイライトスタイルはすべて拡張設定によって制御されています。",
+    "quickActionsEnabled": "現在クイックアクションが無効なため、このページは読み取り専用の情報表示のみとなっています。",
+    "quickActions": {
+      "create": "タスクを作成",
+      "export": "一括エクスポート",
+      "refresh": "データを更新"
+    },
+    "presetTitle": "クイックプリセット（updateCustomPreferences のデモ）",
+    "presetButtons": {
+      "default": "デフォルトに戻す",
+      "compact": "コンパクトに切り替え",
+      "review": "レビュー用に切り替え"
+    },
+    "presetTitles": {
+      "compact": "コンパクトダッシュボード",
+      "default": "週間運用概要",
+      "review": "レビューダッシュボード"
+    },
+    "tones": {
+      "default": "デフォルト",
+      "success": "成功",
+      "warning": "警告"
+    },
+    "owner": "担当者"
+  },
+  "preferencesExtensionConfig": {
+    "tabLabel": "拡張",
+    "title": "Playground 業務設定",
+    "fields": {
+      "reportTitle": {
+        "label": "レポートタイトル",
+        "placeholder": "レポートタイトルを入力してください"
+      },
+      "defaultVisibleRows": {
+        "label": "デフォルトの表示行数",
+        "tip": "デモページでデフォルト表示されるタスク項目の数を制御します。"
+      },
+      "enableQuickActions": {
+        "label": "クイックアクションを表示"
+      },
+      "highlightTone": {
+        "label": "ハイライトトーン",
+        "options": {
+          "default": "デフォルト",
+          "success": "成功",
+          "warning": "警告"
+        }
+      }
+    }
+  },
+  "breadcrumb": {
+    "navigation": "パンくずナビゲーション",
+    "lateral": "横方向モード",
+    "lateralDetail": "横方向モードの詳細",
+    "level": "階層モード",
+    "levelDetail": "階層モードの詳細"
+  },
+  "vben": {
+    "title": "プロジェクト",
+    "about": "概要",
+    "document": "ドキュメント",
+    "antdv": "Ant Design Vue 版",
+    "antdv-next": "Antdv Next 版",
+    "naive-ui": "Naive UI 版",
+    "element-plus": "Element Plus 版",
+    "tdesign": "TDesign Vue 版"
+  }
+}

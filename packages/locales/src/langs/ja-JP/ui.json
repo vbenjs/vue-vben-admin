@@ -1,0 +1,165 @@
+{
+  "formRules": {
+    "required": "{0}を入力してください",
+    "selectRequired": "{0}を選択してください",
+    "minLength": "{0}は{1}文字以上で入力してください",
+    "maxLength": "{0}は{1}文字以内で入力してください",
+    "length": "{0}は{1}文字で入力してください",
+    "alreadyExists": "{0} `{1}` は既に存在します",
+    "startWith": "{0}は`{1}`で始まる必要があります",
+    "invalidURL": "有効なURLを入力してください",
+    "sizeLimit": "ファイルサイズは{0}MB以下にしてください",
+    "previewWarning": "ファイルを開けません。利用可能なURLまたはプレビューアドレスがありません"
+  },
+  "actionTitle": {
+    "edit": "{0}を編集",
+    "create": "{0}を作成",
+    "delete": "{0}を削除",
+    "view": "{0}を表示"
+  },
+  "actionMessage": {
+    "deleteConfirm": "{0}を削除してもよろしいですか？",
+    "deleting": "{0}を削除しています...",
+    "deleteSuccess": "{0}を削除しました",
+    "operationSuccess": "操作が完了しました",
+    "operationFailed": "操作に失敗しました"
+  },
+  "placeholder": {
+    "input": "入力してください",
+    "select": "選択してください",
+    "upload": "クリックしてアップロード"
+  },
+  "captcha": {
+    "title": "セキュリティ認証を完了してください",
+    "sliderSuccessText": "完了",
+    "sliderDefaultText": "スライダーをドラッグ",
+    "alt": "imgタグのsrc属性値をサポート",
+    "sliderRotateDefaultTip": "画像をクリックして更新",
+    "sliderTranslateDefaultTip": "画像をクリックして更新",
+    "sliderRotateFailTip": "認証に失敗しました",
+    "sliderRotateSuccessTip": "認証が完了しました（所要時間 {0} 秒）",
+    "sliderTranslateFailTip": "認証に失敗しました",
+    "sliderTranslateSuccessTip": "認証が完了しました（所要時間 {0} 秒）",
+    "refreshAriaLabel": "認証コードを更新",
+    "confirmAriaLabel": "選択を確認",
+    "confirm": "確認",
+    "pointAriaLabel": "ポイントをクリック",
+    "clickInOrder": "順番にクリックしてください"
+  },
+  "iconPicker": {
+    "placeholder": "アイコンを選択",
+    "search": "アイコンを検索..."
+  },
+  "jsonViewer": {
+    "copy": "コピー",
+    "copied": "コピーしました"
+  },
+  "crop": {
+    "title": "画像の切り抜き",
+    "titleTip": "切り抜き比率 {0}",
+    "confirm": "切り抜く",
+    "cancel": "切り抜きをキャンセル",
+    "errorTip": "切り抜きエラー"
+  },
+  "tiptap": {
+    "placeholder": "内容を入力してください...",
+    "prompts": {
+      "image": "画像URLを入力",
+      "link": "リンクURLを入力"
+    },
+    "toolbar": {
+      "bold": "太字",
+      "italic": "斜体",
+      "underline": "下線",
+      "strike": "取り消し線",
+      "code": "コード",
+      "codeBlock": "コードブロック",
+      "heading": "見出し",
+      "paragraph": "段落",
+      "heading1": "H1",
+      "heading2": "H2",
+      "heading3": "H3",
+      "heading4": "H4",
+      "bulletList": "箇条書き",
+      "orderedList": "番号付きリスト",
+      "blockquote": "引用",
+      "link": "リンク",
+      "unlink": "リンク解除",
+      "image": "画像",
+      "imageUrl": "画像URL",
+      "imageUpload": "画像をアップロード",
+      "textColor": "文字色",
+      "highlightColor": "ハイライト色",
+      "alignLeft": "左揃え",
+      "alignCenter": "中央揃え",
+      "alignRight": "右揃え",
+      "preview": "プレビュー",
+      "undo": "元に戻す",
+      "redo": "やり直す",
+      "clear": "クリア"
+    },
+    "upload": {
+      "fileTooLarge": "ファイルサイズが上限を超えています",
+      "fileTypeNotAllowed": "このファイル形式は許可されていません",
+      "onlySingleImage": "アップロードできる画像は1枚のみです。最初の1枚が選択されました",
+      "uploadFailed": "アップロードに失敗しました"
+    }
+  },
+  "fallback": {
+    "pageNotFound": "ページが見つかりません",
+    "pageNotFoundDesc": "お探しのページは見つかりませんでした。",
+    "forbidden": "アクセスが拒否されました",
+    "forbiddenDesc": "このページにアクセスする権限がありません。",
+    "internalError": "エラーが発生しました",
+    "internalErrorDesc": "サーバーでエラーが発生しました。",
+    "offline": "オフラインページ",
+    "offlineError": "ネットワークエラー",
+    "offlineErrorDesc": "インターネットに接続できません。接続を確認してください。",
+    "comingSoon": "近日公開",
+    "http": {
+      "requestTimeout": "リクエストがタイムアウトしました。しばらくしてから再試行してください。",
+      "networkError": "ネットワークエラーが発生しました。インターネット接続を確認して再試行してください。",
+      "badRequest": "リクエストが正しくありません。入力内容を確認して再試行してください。",
+      "unauthorized": "認証が必要です。続行するにはログインしてください。",
+      "forbidden": "アクセスが禁止されています。このリソースにアクセスする権限がありません。",
+      "notFound": "見つかりません。要求されたリソースは見つかりませんでした。",
+      "internalServerError": "サーバー内部エラーが発生しました。しばらくしてから再試行してください。"
+    }
+  },
+  "widgets": {
+    "document": "ドキュメント",
+    "qa": "Q&A",
+    "setting": "設定",
+    "logoutTip": "ログアウトしますか？",
+    "viewAll": "すべてのメッセージを表示",
+    "notifications": "通知",
+    "markAllAsRead": "すべて既読にする",
+    "clearNotifications": "クリア",
+    "checkUpdatesTitle": "新しいバージョンがあります",
+    "checkUpdatesDescription": "クリックして更新し、最新バージョンを取得",
+    "search": {
+      "title": "検索",
+      "searchNavigate": "ナビゲーション検索",
+      "select": "選択",
+      "navigate": "移動",
+      "close": "閉じる",
+      "noResults": "検索結果がありません",
+      "noRecent": "検索履歴がありません",
+      "recent": "検索履歴"
+    },
+    "lockScreen": {
+      "title": "画面ロック",
+      "screenButton": "ロック",
+      "password": "パスワード",
+      "placeholder": "パスワードを入力してください",
+      "unlock": "クリックしてロック解除",
+      "errorPasswordTip": "パスワードが違います。再入力してください",
+      "backToLogin": "ログインに戻る",
+      "entry": "システムに入る"
+    },
+    "timezone": {
+      "setTimezone": "タイムゾーンを設定",
+      "setSuccess": "タイムゾーンを設定しました"
+    }
+  }
+}

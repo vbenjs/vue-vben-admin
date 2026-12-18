@@ -22,6 +22,17 @@ export const standaloneMessages: Record<string, Record<string, string>> = {
     'common.submit': 'إرسال',
     'common.toggle-sidebar': 'تبديل الشريط الجانبي',
   },
+  'ja-JP': {
+    'common.cancel': 'キャンセル',
+    'common.collapse': '折りたたむ',
+    'common.confirm': '確認',
+    'common.confirm-title': '確認',
+    'common.expand': '展開',
+    'common.prompt': 'お知らせ',
+    'common.reset': 'リセット',
+    'common.submit': '送信',
+    'common.toggle-sidebar': 'サイドバーの切り替え',
+  },
   'zh-CN': {
     'common.cancel': '取消',
     'common.collapse': '收起',
