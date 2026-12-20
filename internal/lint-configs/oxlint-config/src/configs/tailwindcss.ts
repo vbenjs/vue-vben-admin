@@ -75,6 +75,15 @@ const tailwindcss: OxlintConfig = {
     // Let Prettier own wrapping decisions to avoid ping-pong formatting.
     'better-tailwindcss/enforce-consistent-line-wrapping': 'off',
     'better-tailwindcss/no-unknown-classes': 'off',
+    // collapse 会把同组类名交给 Tailwind 的 canonicalizeCandidates，后者拿每个
+    // 可接受任意值的 functional utility 根节点重放取值（icon-[10px]、
+    // icon-[transform,...] 等），命中 @iconify/tailwind4 的 matchComponents
+    // 回调，扫描时往 stderr 刷 `Invalid icon name: ...`。先关掉 collapse 只保留
+    // 单类规范化建议，等上游不再全量重放后可恢复。
+    'better-tailwindcss/enforce-canonical-classes': [
+      'warn',
+      { collapse: false },
+    ],
   },
   settings: tailwindcssSettings,
 };
