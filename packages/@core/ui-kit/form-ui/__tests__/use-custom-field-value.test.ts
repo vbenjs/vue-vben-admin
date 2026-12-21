@@ -168,39 +168,44 @@ afterEach(() => {
   for (const wrapper of wrappers.splice(0)) {
     wrapper.unmount();
   }
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
 describe('useCustomFieldValue', () => {
   it('writes the custom value into the form and validates on change', async () => {
+    // TanStack Form schedules async validation on a timer.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const { formApi, wrapper } = mountTagForm();
     await flushPromises();
 
     await wrapper.get('.tag-picker').trigger('click');
-    await flushPromises();
+    await vi.runAllTimersAsync();
 
     expect(await formApi.getValues()).toEqual({ tags: ['tag-0'] });
     expect(formApi.form.getFieldError('tags')).toBeUndefined();
 
     await wrapper.get('.tag-picker').trigger('click');
-    await flushPromises();
+    await vi.runAllTimersAsync();
 
     expect(await formApi.getValues()).toEqual({ tags: ['tag-0', 'tag-1'] });
     expect(formApi.form.getFieldError('tags')).toBe('Too many tags');
   });
 
   it('validates every in-place mutation when deep is enabled', async () => {
+    // TanStack Form schedules async validation on a timer.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const { formApi, wrapper } = mountDeepTagForm();
     await flushPromises();
 
     await wrapper.get('.tag-picker').trigger('click');
-    await flushPromises();
+    await vi.runAllTimersAsync();
 
     expect(await formApi.getValues()).toEqual({ tags: ['tag-0'] });
     expect(formApi.form.getFieldError('tags')).toBeUndefined();
 
     await wrapper.get('.tag-picker').trigger('click');
-    await flushPromises();
+    await vi.runAllTimersAsync();
 
     expect(await formApi.getValues()).toEqual({ tags: ['tag-0', 'tag-1'] });
     expect(formApi.form.getFieldError('tags')).toBe('Too many tags');
@@ -221,11 +226,13 @@ describe('useCustomFieldValue', () => {
   });
 
   it('lets reset flow back into a form-driven component without validating', async () => {
+    // TanStack Form schedules async validation on a timer.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const { formApi, wrapper } = mountBoundTagForm();
     await flushPromises();
 
     await wrapper.get('.tag-picker').trigger('click');
-    await flushPromises();
+    await vi.runAllTimersAsync();
 
     expect(await formApi.getValues()).toEqual({ tags: ['tag-0'] });
     expect(wrapper.get('.tag-picker').attributes('data-value')).toBe(
@@ -233,7 +240,7 @@ describe('useCustomFieldValue', () => {
     );
 
     await formApi.reset();
-    await flushPromises();
+    await vi.runAllTimersAsync();
 
     expect(await formApi.getValues()).toEqual({ tags: [] });
     expect(wrapper.get('.tag-picker').attributes('data-value')).toBe('[]');
