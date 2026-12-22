@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
       <div v-show="!showTooltip" :class="[e('content')]">
         <MenuBadge
           v-if="rootMenu.props.mode !== 'horizontal'"
-          class="right-2"
+          class="end-2"
           v-bind="props"
         />
         <VbenIcon :class="nsMenu.e('icon')" :icon="menuIcon" />

@@ -552,7 +552,7 @@ $namespace: vben;
 .#{$namespace}-menu {
   position: relative;
   box-sizing: border-box;
-  padding-left: 0;
+  padding-inline-start: 0;
   margin: 0;
   list-style: none;
   background: hsl(var(--menu-background-color));
@@ -563,7 +563,7 @@ $namespace: vben;
       & .#{$namespace}-menu-item,
       & .#{$namespace}-sub-menu-content,
       & .#{$namespace}-menu-item-group__title {
-        padding-left: calc(
+        padding-inline-start: calc(
           var(--menu-item-indent) + var(--menu-level) * var(--menu-item-indent)
         );
         white-space: nowrap;
@@ -572,7 +572,7 @@ $namespace: vben;
       & > .#{$namespace}-sub-menu {
         & > .#{$namespace}-menu {
           & > .#{$namespace}-menu-item {
-            padding-left: calc(
+            padding-inline-start: calc(
               0px + var(--menu-item-indent) + var(--menu-level) *
                 var(--menu-item-indent)
             );
@@ -580,11 +580,11 @@ $namespace: vben;
         }
 
         & > .#{$namespace}-sub-menu-content {
-          padding-left: calc(var(--menu-item-indent) - 8px);
+          padding-inline-start: calc(var(--menu-item-indent) - 8px);
         }
       }
       & > .#{$namespace}-menu-item {
-        padding-left: calc(var(--menu-item-indent) - 8px);
+        padding-inline-start: calc(var(--menu-item-indent) - 8px);
       }
     }
   }
@@ -594,23 +594,23 @@ $namespace: vben;
     flex-wrap: nowrap;
     max-width: 100%;
     height: var(--height-horizontal-height);
-    border-right: none;
+    border-inline-end: none;
 
     .#{$namespace}-menu-item {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       height: var(--menu-item-height);
-      padding-right: calc(var(--menu-item-padding-x) + 6px);
+      padding-inline-end: calc(var(--menu-item-padding-x) + 6px);
       margin: 0;
-      margin-right: 2px;
+      margin-inline-end: 2px;
       // border-bottom: 2px solid transparent;
       border-radius: var(--menu-item-radius);
     }
 
     & > .#{$namespace}-sub-menu {
       height: var(--menu-item-height);
-      margin-right: 2px;
+      margin-inline-end: 2px;
 
       &:focus,
       &:hover {
@@ -619,7 +619,7 @@ $namespace: vben;
 
       & .#{$namespace}-sub-menu-content {
         height: 100%;
-        padding-right: 40px;
+        padding-inline-end: 40px;
         // border-bottom: 2px solid transparent;
         border-radius: var(--menu-item-radius);
       }
@@ -659,7 +659,7 @@ $namespace: vben;
 
   &.is-collapse {
     .#{$namespace}-menu__icon {
-      margin-right: 0;
+      margin-inline-end: 0;
     }
     .#{$namespace}-sub-menu__icon-arrow {
       display: none;
@@ -724,7 +724,7 @@ $namespace: vben;
     flex-shrink: 0;
     width: var(--menu-item-icon-size);
     height: var(--menu-item-icon-size);
-    margin-right: 8px;
+    margin-inline-end: 8px;
     vertical-align: middle;
     text-align: center;
   }
@@ -784,8 +784,8 @@ $namespace: vben;
 
   .#{$namespace}-menu-tooltip__trigger {
     position: absolute;
+    inset-inline-start: 0;
     top: 0;
-    left: 0;
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -799,7 +799,7 @@ $namespace: vben;
 }
 
 .#{$namespace}-sub-menu {
-  padding-left: 0;
+  padding-inline-start: 0;
   margin: 0;
   list-style: none;
   background: var(--menu-submenu-background-color);
@@ -826,11 +826,11 @@ $namespace: vben;
 
   &__icon-arrow {
     position: absolute;
+    inset-inline-end: 10px;
     top: 50%;
-    right: 10px;
     width: inherit;
+    margin-inline-end: 0;
     margin-top: -8px;
-    margin-right: 0;
     // font-size: 16px;
     font-weight: normal;
     opacity: 1;
@@ -863,7 +863,7 @@ $namespace: vben;
   }
 
   &.is-more {
-    padding-right: 12px !important;
+    padding-inline-end: 12px !important;
   }
 
   &:not(.is-active):hover {

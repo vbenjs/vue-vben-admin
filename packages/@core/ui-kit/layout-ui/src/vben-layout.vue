@@ -314,7 +314,7 @@ const mainStyle = computed(() => {
 // 计算 tabbar 的样式
 const tabbarStyle = computed((): CSSProperties => {
   let width: string;
-  let marginLeft = 0;
+  let marginInlineStart = 0;
 
   // 如果不是混合导航，tabbar 的宽度为 100%
   if (!isMixedNav.value || props.sidebarHidden) {
@@ -325,8 +325,8 @@ const tabbarStyle = computed((): CSSProperties => {
       ? props.sidebarWidth
       : getSideCollapseWidth.value;
 
-    // 设置 marginLeft，根据侧边栏是否折叠来决定
-    marginLeft = activeSidebarCollapse.value
+    // 设置 marginInlineStart，根据侧边栏是否折叠来决定
+    marginInlineStart = activeSidebarCollapse.value
       ? getSideCollapseWidth.value
       : onHoveringWidth;
 
@@ -338,7 +338,7 @@ const tabbarStyle = computed((): CSSProperties => {
   }
 
   return {
-    marginLeft: `${marginLeft}px`,
+    marginInlineStart: `${marginInlineStart}px`,
     width,
   };
 });
@@ -392,7 +392,7 @@ const headerWrapperStyle = computed((): CSSProperties => {
 
   return {
     height: isFullContent.value ? '0' : `${headerWrapperHeight.value}px`,
-    left:
+    insetInlineStart:
       props.isMobile || isMixedNav.value
         ? 0
         : mainStyle.value.sidebarAndExtraWidth,
@@ -715,7 +715,7 @@ const layoutStaticHeaderTarget = `#${idLayoutStaticHeader}`;
               <VbenIconButton
                 v-if="showHeaderToggleButton"
                 data-layout-action="toggle-sidebar"
-                class="my-0 mr-1 rounded-md"
+                class="my-0 me-1 rounded-md"
                 @click="handleHeaderToggle"
               >
                 <IconifyIcon
