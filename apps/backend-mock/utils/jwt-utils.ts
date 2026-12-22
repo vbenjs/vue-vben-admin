@@ -24,11 +24,11 @@ type SecretName = 'ACCESS_TOKEN_SECRET' | 'REFRESH_TOKEN_SECRET';
  * even when they are explicitly configured.
  */
 function resolveSecret(name: SecretName): string {
-  const configured = process.env[name]?.trim();
-  if (!configured) {
+  const configured = process.env[name];
+  if (!configured?.trim()) {
     return randomBytes(32).toString('hex');
   }
-  if (LEGACY_MOCK_SECRETS.has(configured)) {
+  if (LEGACY_MOCK_SECRETS.has(configured.trim())) {
     throw new Error(`${name} must not use a previously committed mock secret.`);
   }
   return configured;
@@ -37,7 +37,7 @@ function resolveSecret(name: SecretName): string {
 const ACCESS_TOKEN_SECRET = resolveSecret('ACCESS_TOKEN_SECRET');
 const REFRESH_TOKEN_SECRET = resolveSecret('REFRESH_TOKEN_SECRET');
 
-if (ACCESS_TOKEN_SECRET === REFRESH_TOKEN_SECRET) {
+if (ACCESS_TOKEN_SECRET.trim() === REFRESH_TOKEN_SECRET.trim()) {
   throw new Error(
     'ACCESS_TOKEN_SECRET and REFRESH_TOKEN_SECRET must be different values.',
   );
