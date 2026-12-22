@@ -596,11 +596,20 @@ test('mirrors the sidebar, header and content in right-to-left documents', async
         const header = requireRegion(metrics, 'header');
         const sidebar = await layoutPage
           .locator('[data-layout-region="sidebar"]')
-          .boundingBox();
+          .evaluate((element) => ({
+            contentLeft: Math.min(
+              ...[...element.children].map(
+                (child) => child.getBoundingClientRect().left,
+              ),
+            ),
+            right: element.getBoundingClientRect().right,
+          }));
 
-        expect(sidebar && sidebar.x + sidebar.width).toBe(1440);
+        expect(sidebar.right).toBe(1440);
         expect(main.left).toBe(0);
-        expect(main.right).toBeLessThan(1440);
+        expect(Math.abs(sidebar.contentLeft - main.right)).toBeLessThanOrEqual(
+          1,
+        );
         expect(header.left).toBe(main.left);
         expect(header.right).toBe(main.right);
         expectNoViewportOverflow(metrics);
