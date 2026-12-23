@@ -117,14 +117,24 @@ export function urlToBase64(url: string, mineType?: string): Promise<string> {
     img.crossOrigin = '';
     img.addEventListener('load', () => {
       if (!canvas || !ctx) {
+        canvas = null;
         return reject(new Error('Failed to create canvas.'));
       }
-      canvas.height = img.height;
-      canvas.width = img.width;
-      ctx.drawImage(img, 0, 0);
-      const dataURL = canvas.toDataURL(mineType || 'image/png');
+      try {
+        canvas.height = img.height;
+        canvas.width = img.width;
+        ctx.drawImage(img, 0, 0);
+        const dataURL = canvas.toDataURL(mineType || 'image/png');
+        resolve(dataURL);
+      } catch (error) {
+        reject(error);
+      } finally {
+        canvas = null;
+      }
+    });
+    img.addEventListener('error', () => {
       canvas = null;
-      resolve(dataURL);
+      reject(new Error('Failed to load image.'));
     });
     img.src = url;
   });
