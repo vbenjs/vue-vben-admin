@@ -40,9 +40,11 @@ vi.mock('@vben/stores', () => ({
   useAccessStore: () => storeHolder,
 }));
 
+const navigationHolder = vi.hoisted(() => ({ fn: vi.fn() }));
+
 vi.mock('../use-navigation', () => ({
   useNavigation: () => ({
-    navigation: vi.fn(),
+    navigation: navigationHolder.fn,
     willOpenedByWindow: () => false,
   }),
 }));
@@ -194,6 +196,31 @@ describe('useMixedMenu', () => {
 
       expect(api.sidebarVisible.value).toBe(true);
       expect(api.sidebarMenus.value).toHaveLength(1);
+     } finally {
+      cleanup();
+    }
+  });
+
+  it('在声明 hideSidebar 的页面点击顶级菜单时导航以恢复侧边栏', async () => {
+    try {
+      storeHolder.accessMenus = createMenus();
+      setRoute('/system/user', { hideSidebar: true });
+      const api = mountMixedMenu();
+      await nextTick();
+      expect(api.sidebarVisible.value).toBe(false);
+
+      // autoActivateChild 为默认值 false：此前点击只切换数据不导航，
+      // 路由不变导致侧边栏永远无法恢复。
+      navigationHolder.fn.mockClear();
+      api.handleMenuSelect('/system');
+
+      // defaultSubMap 把顶级菜单解析到它的默认子页。
+      expect(navigationHolder.fn).toHaveBeenCalledWith('/system/user');
+
+      // 模拟导航落地：路由 meta 不再声明 hideSidebar。
+      routeHolder.current.meta = {};
+      await nextTick();
+      expect(api.sidebarVisible.value).toBe(true);
     } finally {
       cleanup();
     }
