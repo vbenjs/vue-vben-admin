@@ -52,6 +52,7 @@ describe('jwt-utils', () => {
 
   it('signs with ACCESS_TOKEN_SECRET from the environment when it is set', async () => {
     vi.stubEnv('ACCESS_TOKEN_SECRET', 'env-access-secret');
+    vi.stubEnv('REFRESH_TOKEN_SECRET', 'env-refresh-secret');
     const { generateAccessToken } = await import('./jwt-utils');
 
     const token = generateAccessToken(user);
@@ -61,12 +62,54 @@ describe('jwt-utils', () => {
     });
   });
 
+  it('preserves surrounding whitespace in configured signing keys', async () => {
+    const access = ' access-key ';
+    const refresh = ' refresh-key ';
+    vi.stubEnv('ACCESS_TOKEN_SECRET', access);
+    vi.stubEnv('REFRESH_TOKEN_SECRET', refresh);
+    const { generateAccessToken, generateRefreshToken } =
+      await import('./jwt-utils');
+
+    expect(jwt.verify(generateAccessToken(user), access)).toMatchObject({
+      username: user.username,
+    });
+    expect(jwt.verify(generateRefreshToken(user), refresh)).toMatchObject({
+      username: user.username,
+    });
+  });
+
   it('rejects a token signed with the previously committed secret', async () => {
     vi.stubEnv('ACCESS_TOKEN_SECRET', 'env-access-secret');
+    vi.stubEnv('REFRESH_TOKEN_SECRET', 'env-refresh-secret');
     const { verifyAccessToken } = await import('./jwt-utils');
 
     const forged = jwt.sign(user, 'access_token_secret');
 
     expect(verifyAccessToken(eventWithToken(forged))).toBeNull();
+  });
+
+  it('rejects configured values equal to the previously committed secrets', async () => {
+    vi.stubEnv('ACCESS_TOKEN_SECRET', ' access_token_secret ');
+    vi.stubEnv('REFRESH_TOKEN_SECRET', 'env-refresh-secret');
+    await expect(import('./jwt-utils')).rejects.toThrow(
+      /previously committed mock secret/,
+    );
+  });
+
+  it('rejects a configuration where access and refresh secrets are identical', async () => {
+    vi.stubEnv('ACCESS_TOKEN_SECRET', 'same-secret');
+    vi.stubEnv('REFRESH_TOKEN_SECRET', ' same-secret ');
+    await expect(import('./jwt-utils')).rejects.toThrow(
+      /must be different values/,
+    );
+  });
+
+  it('rejects a token signed with the previous public value when env is set', async () => {
+    vi.stubEnv('ACCESS_TOKEN_SECRET', 'env-access-secret');
+    vi.stubEnv('REFRESH_TOKEN_SECRET', 'env-refresh-secret');
+    const { verifyRefreshToken } = await import('./jwt-utils');
+
+    const forged = jwt.sign(user, 'refresh_token_secret');
+    expect(verifyRefreshToken(forged)).toBeNull();
   });
 });

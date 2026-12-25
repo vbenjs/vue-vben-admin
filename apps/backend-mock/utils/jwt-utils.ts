@@ -9,15 +9,39 @@ import jwt from 'jsonwebtoken';
 
 import { MOCK_USERS } from './mock-data';
 
+const LEGACY_MOCK_SECRETS = new Set([
+  'access_token_secret',
+  'refresh_token_secret',
+]);
+
+type SecretName = 'ACCESS_TOKEN_SECRET' | 'REFRESH_TOKEN_SECRET';
+
 /**
  * The mock backend is for local development only and must never be deployed.
  * The secrets come from the environment; when they are not set, a random
  * value per process is used so tokens can not be forged with a known secret.
+ * Public values that were previously committed to this repository are rejected
+ * even when they are explicitly configured.
  */
-const ACCESS_TOKEN_SECRET =
-  process.env.ACCESS_TOKEN_SECRET || randomBytes(32).toString('hex');
-const REFRESH_TOKEN_SECRET =
-  process.env.REFRESH_TOKEN_SECRET || randomBytes(32).toString('hex');
+function resolveSecret(name: SecretName): string {
+  const configured = process.env[name];
+  if (!configured?.trim()) {
+    return randomBytes(32).toString('hex');
+  }
+  if (LEGACY_MOCK_SECRETS.has(configured.trim())) {
+    throw new Error(`${name} must not use a previously committed mock secret.`);
+  }
+  return configured;
+}
+
+const ACCESS_TOKEN_SECRET = resolveSecret('ACCESS_TOKEN_SECRET');
+const REFRESH_TOKEN_SECRET = resolveSecret('REFRESH_TOKEN_SECRET');
+
+if (ACCESS_TOKEN_SECRET.trim() === REFRESH_TOKEN_SECRET.trim()) {
+  throw new Error(
+    'ACCESS_TOKEN_SECRET and REFRESH_TOKEN_SECRET must be different values.',
+  );
+}
 
 export interface UserPayload extends UserInfo {
   iat: number;
