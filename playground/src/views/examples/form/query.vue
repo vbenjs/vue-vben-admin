@@ -245,6 +245,57 @@ const [QueryForm2] = useVbenForm({
   wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
 });
 
+const [AdvancedForm] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-full',
+    },
+  },
+  advancedMode: { defaultFields: ['name', 'count'] },
+  collapsed: false,
+  handleSubmit: onSubmit,
+  schema: [
+    { component: 'Input', fieldName: 'name', label: '名称' },
+    { component: 'InputNumber', fieldName: 'count', label: '数量' },
+    {
+      component: 'Select',
+      fieldName: 'tags',
+      label: '标签',
+      componentProps: {
+        mode: 'multiple',
+        options: [
+          { label: 'A', value: 'a' },
+          { label: 'B', value: 'b' },
+        ],
+      },
+    },
+    { component: 'DatePicker', fieldName: 'date', label: '日期' },
+    { component: 'Input', fieldName: 'province', label: '省份' },
+    {
+      component: 'Input',
+      fieldName: 'city',
+      label: '城市',
+      dependencies: {
+        triggerFields: ['province'],
+        resolve: ({ values }) => ({ show: !!values.province }),
+      },
+    },
+    {
+      component: 'Input',
+      fieldName: 'remark',
+      label: '备注',
+      dependencies: {
+        advancedSelectable: true,
+        triggerFields: ['province'],
+        resolve: ({ values }) => ({ disabled: !values.province }),
+      },
+    },
+  ],
+  showCollapseButton: true,
+  submitButtonOptions: { content: '查询' },
+  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+});
+
 function onSubmit(values: Record<string, any>) {
   message.success({
     content: `form values: ${JSON.stringify(values)}`,
@@ -269,8 +320,12 @@ function onSubmit(values: Record<string, any>) {
       <QueryForm2 />
     </Card>
 
-    <Card title="查询表单，默认折叠，折叠时保留2行">
+    <Card class="mb-5" title="查询表单，默认折叠，折叠时保留2行">
       <QueryForm1 />
+    </Card>
+
+    <Card title="高级查询：选择字段并添加条件">
+      <AdvancedForm />
     </Card>
   </Page>
 </template>

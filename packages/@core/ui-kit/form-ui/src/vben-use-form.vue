@@ -6,8 +6,6 @@ import { nextTick, onMounted, readonly, watch } from 'vue';
 import { useForwardPriorityValues } from '@vben-core/composables';
 import { get, isEqual } from '@vben-core/shared/utils';
 
-import { useDebounceFn } from '@vueuse/core';
-
 import FormActions from './components/form-actions.vue';
 import {
   COMPONENT_BIND_EVENT_MAP,
@@ -72,10 +70,6 @@ function handleKeyDownEnter(event: KeyboardEvent) {
   forward.value.formApi?.validateAndSubmit();
 }
 
-const handleValuesChangeDebounced = useDebounceFn(async () => {
-  state?.value.submitOnChange && forward.value.formApi?.validateAndSubmit();
-}, state?.value?.changeDebouncedTime ?? 300);
-
 let valuesChangeReady = false;
 
 onMounted(async () => {
@@ -83,6 +77,17 @@ onMounted(async () => {
   await nextTick();
   valuesChangeReady = true;
 });
+
+// 原始值变化由下方的 watch(values) 处理，这里只补充已选条件变化的情况。
+watch(
+  [values, formApi.getAdvancedFields],
+  ([current, fields], [previous, previousFields]) => {
+    if (!valuesChangeReady || !state.value.submitOnChange) return;
+    if (current === previous && !isEqual(fields, previousFields)) {
+      formApi.scheduleAutoSubmit();
+    }
+  },
+);
 
 watch(values, (currentValues, previousValues) => {
   if (!valuesChangeReady) {
@@ -110,7 +115,7 @@ watch(values, (currentValues, previousValues) => {
     }
   }
   if (submitOnChange) {
-    handleValuesChangeDebounced();
+    formApi.scheduleAutoSubmit();
   }
 });
 </script>

@@ -10,10 +10,14 @@ import type {
 } from '../types';
 import type { NormalizedFormFieldSchema } from './schema';
 
-import { computed, reactive, toRaw, toRefs } from 'vue';
+import { computed, reactive, toRaw, toRefs, unref } from 'vue';
 
+import { useSimpleLocale } from '@vben-core/composables';
+import { Button } from '@vben-core/shadcn-ui';
 import { cn, isString } from '@vben-core/shared/utils';
 
+import { injectFormProps } from '../use-form-context';
+import AdvancedCondition from './advanced-condition.vue';
 import { provideFormRenderProps } from './context';
 import { useExpandable } from './expandable';
 import FormField from './form-field.vue';
@@ -48,6 +52,43 @@ const props = withDefaults(
 const emits = defineEmits<{
   submit: [event: any];
 }>();
+
+const { $t } = useSimpleLocale();
+const [rootProps] = injectFormProps();
+const api = computed(() => unref(rootProps).formApi);
+const advanced = computed(() => api.value?.getAdvancedLayout());
+
+const primary = computed(
+  () => advanced.value?.primary.map((item) => normalizeFieldSchema(item)) ?? [],
+);
+const extra = computed(
+  () => advanced.value?.extra.map((item) => normalizeFieldSchema(item)) ?? [],
+);
+const disabled = computed(
+  () =>
+    props.commonConfig?.disabled ?? props.globalCommonConfig?.disabled ?? false,
+);
+const extraCollapsed = computed(
+  () => props.showCollapseButton && props.collapsed,
+);
+
+function changeField(previous: string, next?: string) {
+  const fields = api.value?.getAdvancedFields() ?? [];
+  const index = fields.indexOf(previous);
+  if (index === -1 || (next && fields.includes(next))) return;
+  if (next) fields[index] = next;
+  else fields.splice(index, 1);
+  api.value?.setAdvancedFields(fields);
+}
+
+function addField() {
+  const next = advanced.value?.available[0];
+  if (!api.value || !next) return;
+  api.value.setAdvancedFields([
+    ...api.value.getAdvancedFields(),
+    next.fieldName,
+  ]);
+}
 
 function getWrapperClass(gridClass?: string) {
   const cls = ['flex'];
@@ -126,9 +167,18 @@ const computedSchema = computed(
       [];
 
     (props.schema ?? []).forEach((schema, index) => {
+      if (
+        schema.fieldName &&
+        advanced.value?.candidates.has(schema.fieldName)
+      ) {
+        return;
+      }
       const hidden =
-        // 折叠状态 & 显示折叠按钮 & 当前索引大于保留索引（分组按一个顶层项计算）
-        props.showCollapseButton && !!formCollapsed.value && keepIndex
+        // 非高级搜索 & 折叠状态 & 显示折叠按钮 & 当前索引大于保留索引（分组按一个顶层项计算）
+        !advanced.value &&
+        props.showCollapseButton &&
+        !!formCollapsed.value &&
+        keepIndex
           ? keepIndex <= index
           : false;
 
@@ -166,6 +216,40 @@ function getGroupWrapperClass(schema: NormalizedFormGroupSchema) {
 <template>
   <component :is="formComponent" v-bind="formComponentProps">
     <div ref="wrapperRef" :class="wrapperClass">
+      <template v-if="advanced">
+        <AdvancedCondition
+          v-for="schema in primary"
+          :key="schema.fieldName"
+          :schema="schema"
+          :available="advanced.available"
+          :disabled="disabled"
+          @change="changeField"
+        >
+          <template #default="slotProps">
+            <slot v-bind="slotProps" :name="schema.fieldName"></slot>
+          </template>
+        </AdvancedCondition>
+        <slot :shapes="shapes"></slot>
+        <div
+          v-if="extra.length > 0"
+          v-show="!extraCollapsed"
+          class="col-span-full basis-full border-t border-border pt-2"
+        ></div>
+        <AdvancedCondition
+          v-for="schema in extra"
+          v-show="!extraCollapsed"
+          :key="schema.fieldName"
+          :schema="schema"
+          :available="advanced.available"
+          :disabled="disabled"
+          removable
+          @change="changeField"
+        >
+          <template #default="slotProps">
+            <slot v-bind="slotProps" :name="schema.fieldName"></slot>
+          </template>
+        </AdvancedCondition>
+      </template>
       <template
         v-for="cSchema in computedSchema"
         :key="
@@ -204,7 +288,21 @@ function getGroupWrapperClass(schema: NormalizedFormGroupSchema) {
           </template>
         </FormField>
       </template>
-      <slot :shapes="shapes"></slot>
+      <div
+        v-if="advanced"
+        v-show="!extraCollapsed"
+        class="col-span-full basis-full"
+      >
+        <Button
+          type="button"
+          variant="link"
+          :disabled="disabled || advanced.available.length === 0"
+          @click="addField"
+        >
+          + {{ $t('common.add-condition') }}
+        </Button>
+      </div>
+      <slot v-else :shapes="shapes"></slot>
     </div>
   </component>
 </template>
