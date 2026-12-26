@@ -1,6 +1,10 @@
 /** Standalone UI only. Mounted Vben applications always use the global composer. */
 export const standaloneMessages: Record<string, Record<string, string>> = {
   'en-US': {
+    'common.add-condition': 'Add condition',
+    'common.remove-condition': 'Remove condition',
+    'common.condition-field': 'Search field',
+    'common.condition-and': 'AND',
     'common.cancel': 'Cancel',
     'common.collapse': 'Collapse',
     'common.confirm': 'Confirm',
@@ -12,6 +16,10 @@ export const standaloneMessages: Record<string, Record<string, string>> = {
     'common.toggle-sidebar': 'Toggle sidebar',
   },
   'ar-EG': {
+    'common.add-condition': 'إضافة شرط',
+    'common.remove-condition': 'حذف الشرط',
+    'common.condition-field': 'حقل البحث',
+    'common.condition-and': 'و',
     'common.cancel': 'إلغاء',
     'common.collapse': 'طيّ',
     'common.confirm': 'تأكيد',
@@ -34,6 +42,10 @@ export const standaloneMessages: Record<string, Record<string, string>> = {
     'common.toggle-sidebar': 'サイドバーの切り替え',
   },
   'zh-CN': {
+    'common.add-condition': '添加条件',
+    'common.remove-condition': '删除条件',
+    'common.condition-field': '查询字段',
+    'common.condition-and': '且',
     'common.cancel': '取消',
     'common.collapse': '收起',
     'common.confirm': '确认',

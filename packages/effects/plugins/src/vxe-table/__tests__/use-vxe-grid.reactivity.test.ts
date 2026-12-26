@@ -10,6 +10,14 @@ const mockRefs = vi.hoisted(() => ({
   gridOptions: undefined as any,
   isMobile: undefined as any,
 }));
+const formMock = vi.hoisted(() => ({
+  options: undefined as any,
+  api: {
+    getValues: vi.fn(async () => ({})),
+    resetAndCheckAutoSubmit: vi.fn(async () => false),
+    setLatestSubmissionValues: vi.fn(),
+  },
+}));
 const observedColumns = vi.hoisted(() => [] as unknown[]);
 const observedToolbarConfigs = vi.hoisted(() => [] as unknown[]);
 const observedData = vi.hoisted(() => [] as unknown[]);
@@ -111,18 +119,19 @@ vi.mock('../extends', async (importOriginal) => ({
 vi.mock('../init', async () => {
   const { defineComponent, h } = await import('vue');
   return {
-    useTableForm: () => [
-      defineComponent(() => () => h('form')),
-      {
-        getLatestSubmissionValues: vi.fn(),
-        getState: vi.fn(() => ({ compact: true })),
-        getValues: vi.fn(async () => ({})),
-        reset: vi.fn(),
-        setLatestSubmissionValues: vi.fn(),
-        setState: vi.fn(),
-        unmount: vi.fn(),
-      },
-    ],
+    useTableForm: (options: unknown) => {
+      formMock.options = options;
+      return [
+        defineComponent(() => () => h('form')),
+        {
+          getLatestSubmissionValues: vi.fn(),
+          getState: vi.fn(() => ({ compact: true })),
+          ...formMock.api,
+          setState: vi.fn(),
+          unmount: vi.fn(),
+        },
+      ];
+    },
   };
 });
 
@@ -365,4 +374,36 @@ describe('vben vxe grid reactivity', () => {
       host.remove();
     }
   });
+});
+
+describe('search form reset', () => {
+  it.each([true, false])(
+    'only reloads manually when the form will not submit (autoSubmit=%s)',
+    async (autoSubmit) => {
+      const api = createGridApi();
+      const host = document.createElement('div');
+      document.body.append(host);
+      const app = createApp(() => h(VbenVxeGrid, { api } as any));
+      try {
+        app.mount(host);
+        await flushGridInit();
+        formMock.api.resetAndCheckAutoSubmit.mockResolvedValueOnce(autoSubmit);
+        formMock.api.getValues.mockResolvedValueOnce({ keyword: 'default' });
+        api.reload.mockClear();
+        await formMock.options.handleReset();
+        expect(formMock.api.resetAndCheckAutoSubmit).toHaveBeenCalledOnce();
+        expect(formMock.api.setLatestSubmissionValues).toHaveBeenCalledWith({
+          keyword: 'default',
+        });
+        expect(api.reload.mock.calls).toEqual(
+          autoSubmit ? [] : [[{ keyword: 'default' }]],
+        );
+      } finally {
+        app.unmount();
+        host.remove();
+        formMock.api.resetAndCheckAutoSubmit.mockClear();
+        formMock.api.setLatestSubmissionValues.mockClear();
+      }
+    },
+  );
 });
