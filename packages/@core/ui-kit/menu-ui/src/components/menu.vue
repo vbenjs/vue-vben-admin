@@ -230,7 +230,7 @@ function initMenu() {
   // expand all subMenus of the menu item
   parentPaths.forEach((path) => {
     const subMenu = subMenus.value[path];
-    subMenu && openMenu(path, subMenu.parentPaths);
+    subMenu && openMenu(path, subMenu.parentPaths, false);
   });
 }
 
@@ -291,7 +291,7 @@ function closeMenu(path: string, parentPaths: string[]) {
 /**
  * 点击展开菜单
  */
-function openMenu(path: string, parentPaths: string[]) {
+function openMenu(path: string, parentPaths: string[], emitEvent = true) {
   if (openedMenus.value.includes(path)) {
     return;
   }
@@ -306,7 +306,9 @@ function openMenu(path: string, parentPaths: string[]) {
     );
   }
   openedMenus.value.push(path);
-  emit('open', path, parentPaths);
+  if (emitEvent) {
+    emit('open', path, parentPaths);
+  }
 }
 
 function addMenuItem(item: MenuItemRegistered) {
