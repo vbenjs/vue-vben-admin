@@ -20,8 +20,8 @@ Please delete options that are not relevant.
 
 > ℹ️ Check all checkboxes - this will indicate that you have done everything in accordance with the rules in [CONTRIBUTING](contributing.md).
 
-- [ ] If you introduce new functionality, document it. You can run documentation with `pnpm run docs:dev` command.
-- [ ] Run the tests with `pnpm test`.
+- [ ] If you introduce new functionality, document it. You can run documentation with `pnpm run dev:docs` command.
+- [ ] Run the tests with `pnpm test:unit`.
 - [ ] Changes in changelog are generated from PR name. Please, make sure that it explains your changes in an understandable manner. Please, prefix changeset messages with `feat:`, `fix:`, `perf:`, `docs:`, or `chore:`.
 - [ ] My code follows the style guidelines of this project
 - [ ] I have performed a self-review of my own code
