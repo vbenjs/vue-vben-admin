@@ -156,15 +156,19 @@ async function generateRoutes(
       return route;
     }
 
-    // fork 定制：如果第一个子路由是动态路由（如 :id），说明当前路由本身是一个
+    // fork 定制：如果第一个子路由含动态参数（如 :id、detail/:id），说明当前路由本身是一个
     // “列表+详情”页面（渲染自身组件），不应自动重定向到未填充的动态参数，
     // 否则地址栏会出现字面量 ":id" 或匹配失败导致 404。
     // 详见对上游重构 commit f00a8812 的修复。
-    if (firstChild.path.startsWith(':')) {
+    if (firstChild.path.includes(':')) {
       return route;
     }
 
-    route.redirect = joinRoutePath(fullPath, firstChild.path);
+    // 上级路径含动态参数（如 /:lang）时按 name 重定向，由 vue-router 带上当前参数
+    route.redirect =
+      fullPath.includes(':') && firstChild.name
+        ? { name: firstChild.name }
+        : joinRoutePath(fullPath, firstChild.path);
 
     return route;
   });

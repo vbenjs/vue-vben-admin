@@ -225,6 +225,48 @@ describe('generateAccessible - redirect normalization', () => {
     },
   );
 
+  it('路径含动态参数时按 name 重定向，由 vue-router 带上当前参数', async () => {
+    const routes = [
+      {
+        name: 'Lang',
+        path: '/:lang',
+        children: [
+          { name: 'LangHome', path: '', meta: { title: 'home' } },
+          {
+            name: 'Settings',
+            path: 'settings',
+            children: [
+              { name: 'Profile', path: 'profile', meta: { title: 'profile' } },
+            ],
+            meta: { title: 'settings' },
+          },
+        ],
+        meta: { title: 'lang' },
+      },
+    ] as unknown as RouteRecordRaw[];
+
+    const result = await generate(routes);
+    expect(findByName(result, 'Settings')?.redirect).toEqual({
+      name: 'Profile',
+    });
+  });
+
+  it('首子路由的任一段为动态参数(detail/:id)时不生成 redirect', async () => {
+    const routes = [
+      {
+        name: 'Orders',
+        path: '/orders',
+        children: [
+          { name: 'Order', path: 'detail/:id', meta: { title: 'order' } },
+        ],
+        meta: { title: 'orders' },
+      },
+    ] as unknown as RouteRecordRaw[];
+
+    const result = await generate(routes);
+    expect(findByName(result, 'Orders')?.redirect).toBeUndefined();
+  });
+
   it('首子路由为绝对路径(/foo)时不生成 redirect', async () => {
     const routes = [
       {
