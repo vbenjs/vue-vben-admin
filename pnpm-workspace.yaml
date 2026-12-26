@@ -135,7 +135,7 @@ catalog:
   execa: ^10.2.1
   get-port: ^7.2.0
   globals: ^17.15.1
-  h3: ^1.15.11
+  h3: ^2.1.2
   happy-dom: ^20.14.6
   html-minifier-terser: ^7.2.0
   is-ci: ^4.1.0
