@@ -115,7 +115,15 @@ async function generateRoutes(
    * 1. 对未添加redirect的路由添加redirect
    * 2. 将懒加载的组件名称修改为当前路由的名称（如果启用了keep-alive的话）
    */
+  const fullPaths = new Map<RouteRecordRaw, string>();
   resultRoutes = mapTree(resultRoutes, (route, parent) => {
+    // redirect 必须按各级 path 累计：父级的 redirect 可能是自定义的，也可能没有
+    const fullPath = joinRoutePath(
+      (parent && fullPaths.get(parent)) ?? '',
+      route.path,
+    );
+    fullPaths.set(route, fullPath);
+
     // 重新包装component，使用与路由名称相同的name以支持keep-alive的条件缓存。
     if (
       route.meta?.keepAlive &&
@@ -156,26 +164,18 @@ async function generateRoutes(
       return route;
     }
 
-    // 拼接子路由的重定向绝对路径。
-    // - 当 parent.redirect 为字符串时，它已经是累计好的绝对路径，直接替换最后一段
-    //   即可正确支持任意层级的深层嵌套（如 /demos/nested/menu2/menu2-1）。
-    // - fork 定制：后端菜单可能传入对象形式的 redirect（如 { name }），无法 split，
-    //   此时回退到使用 parent.path 拼接（这类 parent 为顶级路由，path 为绝对路径）。
-    if (parent && parent.redirect && isString(parent.redirect)) {
-      const parentSplit = parent.redirect.split('/');
-      parentSplit.splice(-1, 2, route.path, firstChild.path);
-      const redirectPath = parentSplit.join('/');
-      route.redirect = redirectPath;
-    } else if (parent && parent.redirect) {
-      route.redirect = `${parent.path}/${route.path}/${firstChild.path}`;
-    } else {
-      route.redirect = `${route.path}/${firstChild.path}`;
-    }
+    route.redirect = joinRoutePath(fullPath, firstChild.path);
 
     return route;
   });
 
   return resultRoutes;
+}
+
+function joinRoutePath(parentPath: string, path: string) {
+  return path.startsWith('/')
+    ? path
+    : `${parentPath.replace(/\/$/, '')}/${path}`;
 }
 
 /**

@@ -177,6 +177,54 @@ describe('generateAccessible - redirect normalization', () => {
     );
   });
 
+  it.each([
+    ['自定义的多级 redirect', 'list', '/demos/access/page'],
+    ['指向其他页面的 redirect', 'list', '/home'],
+    ['对象形式的 redirect', 'list', { name: 'First' }],
+    ['首子路由为多段 path', 'access/page', undefined],
+    ['首子路由为空 path', '', undefined],
+    ['首子路由为动态参数', ':id', undefined],
+    ['首子路由为绝对路径', '/demos/list', undefined],
+  ])(
+    '子级 redirect 按 path 累计，不受父级影响：%s',
+    async (_, firstPath, redirect) => {
+      const routes = [
+        {
+          name: 'Demos',
+          path: '/demos',
+          redirect,
+          children: [
+            { name: 'First', path: firstPath, meta: { title: 'first' } },
+            {
+              name: 'Nested',
+              path: 'nested',
+              children: [
+                {
+                  name: 'Menu1',
+                  path: 'menu1',
+                  children: [
+                    { name: 'Leaf', path: 'leaf', meta: { title: 'leaf' } },
+                  ],
+                  meta: { title: 'menu1' },
+                },
+              ],
+              meta: { title: 'nested' },
+            },
+          ],
+          meta: { title: 'demos' },
+        },
+      ] as unknown as RouteRecordRaw[];
+
+      const result = await generate(routes);
+      expect(findByName(result, 'Nested')?.redirect).toBe(
+        '/demos/nested/menu1',
+      );
+      expect(findByName(result, 'Menu1')?.redirect).toBe(
+        '/demos/nested/menu1/leaf',
+      );
+    },
+  );
+
   it('首子路由为绝对路径(/foo)时不生成 redirect', async () => {
     const routes = [
       {
