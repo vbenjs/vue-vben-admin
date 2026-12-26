@@ -254,38 +254,41 @@ describe('generateAccessible - redirect normalization', () => {
     },
   );
 
-  it('首子路由的任一段为动态参数(detail/:id)时不生成 redirect', async () => {
-    const routes = [
-      {
-        name: 'Orders',
-        path: '/orders',
-        children: [
-          { name: 'Order', path: 'detail/:id', meta: { title: 'order' } },
-        ],
-        meta: { title: 'orders' },
-      },
-    ] as unknown as RouteRecordRaw[];
-
-    const result = await generate(routes);
-    expect(findByName(result, 'Orders')?.redirect).toBeUndefined();
-  });
-
-  it.each(['list/:page?', String.raw`list/:page(\d+)?`, 'list/:rest(.*)*'])(
-    '首子路由的动态参数可选(%s)时，重定向到不带该参数的地址',
+  it.each(['detail/:id', 'list/:page?-edit', 'list/:page?/:id'])(
+    '首子路由含不能省略的动态参数(%s)时不生成 redirect',
     async (path) => {
       const routes = [
         {
           name: 'Orders',
           path: '/orders',
-          children: [{ name: 'List', path, meta: { title: 'list' } }],
+          children: [{ name: 'Order', path, meta: { title: 'order' } }],
           meta: { title: 'orders' },
         },
       ] as unknown as RouteRecordRaw[];
 
       const result = await generate(routes);
-      expect(findByName(result, 'Orders')?.redirect).toBe('/orders/list');
+      expect(findByName(result, 'Orders')?.redirect).toBeUndefined();
     },
   );
+
+  it.each([
+    'list/:page?',
+    String.raw`list/:page(\d+)?`,
+    'list/:rest(.*)*',
+    'list/:year?/:month?',
+  ])('首子路由的动态参数可选(%s)时，重定向到不带该参数的地址', async (path) => {
+    const routes = [
+      {
+        name: 'Orders',
+        path: '/orders',
+        children: [{ name: 'List', path, meta: { title: 'list' } }],
+        meta: { title: 'orders' },
+      },
+    ] as unknown as RouteRecordRaw[];
+
+    const result = await generate(routes);
+    expect(findByName(result, 'Orders')?.redirect).toBe('/orders/list');
+  });
 
   it('首子路由为绝对路径(/foo)时不生成 redirect', async () => {
     const routes = [

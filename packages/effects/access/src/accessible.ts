@@ -156,9 +156,9 @@ async function generateRoutes(
       return route;
     }
 
-    // 可选参数（如 list/:page?）可以不填，重定向时去掉该段
+    // 独占一段的可选参数（如 list/:page?）可以不填，重定向时去掉该段
     const childPath = firstChild.path.replaceAll(
-      /\/:\w+(?:\([^)]*\))?[?*]/g,
+      /\/:\w+(?:\([^)]*\))?[?*](?=\/|$)/g,
       '',
     );
 
