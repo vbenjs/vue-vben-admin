@@ -156,18 +156,24 @@ async function generateRoutes(
       return route;
     }
 
-    // fork 定制：如果第一个子路由含动态参数（如 :id、detail/:id），说明当前路由本身是一个
+    // 可选参数（如 list/:page?）可以不填，重定向时去掉该段
+    const childPath = firstChild.path.replaceAll(
+      /\/:\w+(?:\([^)]*\))?[?*]/g,
+      '',
+    );
+
+    // fork 定制：如果第一个子路由含必填的动态参数（如 :id、detail/:id），说明当前路由本身是一个
     // “列表+详情”页面（渲染自身组件），不应自动重定向到未填充的动态参数，
     // 否则地址栏会出现字面量 ":id" 或匹配失败导致 404。
     // 详见对上游重构 commit f00a8812 的修复。
-    if (firstChild.path.includes(':')) {
+    if (childPath.includes(':')) {
       return route;
     }
 
     // 路径含动态参数（如 /:lang）时，基于实际访问的地址拼接，以保留当前参数
     route.redirect = fullPath.includes(':')
-      ? (to) => joinRoutePath(to.path, firstChild.path)
-      : joinRoutePath(fullPath, firstChild.path);
+      ? (to) => joinRoutePath(to.path, childPath)
+      : joinRoutePath(fullPath, childPath);
 
     return route;
   });
