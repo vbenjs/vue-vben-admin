@@ -225,31 +225,34 @@ describe('generateAccessible - redirect normalization', () => {
     },
   );
 
-  it('路径含动态参数时按 name 重定向，由 vue-router 带上当前参数', async () => {
-    const routes = [
-      {
-        name: 'Lang',
-        path: '/:lang',
-        children: [
-          { name: 'LangHome', path: '', meta: { title: 'home' } },
-          {
-            name: 'Settings',
-            path: 'settings',
-            children: [
-              { name: 'Profile', path: 'profile', meta: { title: 'profile' } },
-            ],
-            meta: { title: 'settings' },
-          },
-        ],
-        meta: { title: 'lang' },
-      },
-    ] as unknown as RouteRecordRaw[];
+  it.each(['Profile', undefined])(
+    '路径含动态参数时，基于实际访问的地址重定向（首子路由 name: %s）',
+    async (name) => {
+      const routes = [
+        {
+          name: 'Lang',
+          path: '/:lang',
+          children: [
+            { name: 'LangHome', path: '', meta: { title: 'home' } },
+            {
+              name: 'Settings',
+              path: 'settings',
+              children: [{ name, path: 'profile', meta: { title: 'profile' } }],
+              meta: { title: 'settings' },
+            },
+          ],
+          meta: { title: 'lang' },
+        },
+      ] as unknown as RouteRecordRaw[];
 
-    const result = await generate(routes);
-    expect(findByName(result, 'Settings')?.redirect).toEqual({
-      name: 'Profile',
-    });
-  });
+      const result = await generate(routes);
+      const redirect = findByName(result, 'Settings')?.redirect as (
+        to: object,
+      ) => string;
+      expect(redirect({ path: '/en/settings' })).toBe('/en/settings/profile');
+      expect(redirect({ path: '/vi/settings/' })).toBe('/vi/settings/profile');
+    },
+  );
 
   it('首子路由的任一段为动态参数(detail/:id)时不生成 redirect', async () => {
     const routes = [

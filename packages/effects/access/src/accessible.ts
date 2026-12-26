@@ -164,11 +164,10 @@ async function generateRoutes(
       return route;
     }
 
-    // 上级路径含动态参数（如 /:lang）时按 name 重定向，由 vue-router 带上当前参数
-    route.redirect =
-      fullPath.includes(':') && firstChild.name
-        ? { name: firstChild.name }
-        : joinRoutePath(fullPath, firstChild.path);
+    // 路径含动态参数（如 /:lang）时，基于实际访问的地址拼接，以保留当前参数
+    route.redirect = fullPath.includes(':')
+      ? (to) => joinRoutePath(to.path, firstChild.path)
+      : joinRoutePath(fullPath, firstChild.path);
 
     return route;
   });
