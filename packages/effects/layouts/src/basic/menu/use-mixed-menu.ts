@@ -115,8 +115,11 @@ function useMixedMenu() {
       splitSideMenus.value = _splitSideMenus;
     }
 
-    if (_splitSideMenus.length === 0) {
-      void navigation(key);
+    // 当前路由声明了 hideSidebar 时，侧边栏的可见性取决于路由跳转：
+    // 点击顶级菜单若只切换 splitSideMenus（autoActivateChild 为 false），
+    // 路由不变，侧边栏就永远无法恢复，因此这里必须导航。
+    if (_splitSideMenus.length === 0 || hideSidebar.value) {
+      void navigation(defaultSubMap.get(key) ?? key);
     } else if (rootMenu && preferences.sidebar.autoActivateChild) {
       void navigation(
         defaultSubMap.has(rootMenu.path)
