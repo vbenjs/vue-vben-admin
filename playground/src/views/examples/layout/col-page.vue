@@ -26,7 +26,6 @@ const props = reactive({
   splitLine: true,
 });
 const leftMinWidth = ref(props.leftMinWidth || 1);
-const leftMaxWidth = ref(props.leftMaxWidth || 100);
 </script>
 <template>
   <ColPage
@@ -78,15 +77,15 @@ const leftMaxWidth = ref(props.leftMaxWidth || 100);
             :max="props.leftMaxWidth - 1"
             :min="1"
             class="w-25"
-            @after-change="(value) => (props.leftMinWidth = value as number)"
+            @change-complete="(value) => (props.leftMinWidth = value as number)"
           />
           <span>左侧最大宽度百分比：</span>
           <Slider
             v-model:value="props.leftMaxWidth"
             :max="100"
-            :min="leftMaxWidth + 1"
+            :min="leftMinWidth + 1"
             class="w-25"
-            @after-change="(value) => (props.leftMaxWidth = value as number)"
+            @change-complete="(value) => (props.leftMaxWidth = value as number)"
           />
         </div>
         <Alert title="实验性的组件" show-icon type="warning">
