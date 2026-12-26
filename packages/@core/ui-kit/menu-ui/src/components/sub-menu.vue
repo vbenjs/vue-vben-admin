@@ -6,7 +6,7 @@ import type { MenuItemRegistered, MenuProvider, SubMenuProps } from '../types';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 
 import { useNamespace } from '@vben-core/composables';
-import { VbenHoverCard } from '@vben-core/shadcn-ui';
+import { useDocumentDirection, VbenHoverCard } from '@vben-core/shadcn-ui';
 
 import {
   createSubMenuContext,
@@ -63,11 +63,15 @@ const isFirstLevel = computed(() => {
   return currentLevel.value === 1;
 });
 
+const direction = useDocumentDirection();
+
 const contentProps = computed((): HoverCardContentProps => {
   const isHorizontal = mode.value === 'horizontal';
-  const side = isHorizontal && isFirstLevel.value ? 'bottom' : 'right';
+  const inlineSide = direction.value === 'rtl' ? 'left' : 'right';
+  const side = isHorizontal && isFirstLevel.value ? 'bottom' : inlineSide;
   return {
     collisionPadding: { top: 20 },
+    dir: direction.value,
     side,
     sideOffset: isHorizontal ? 5 : 10,
   };
