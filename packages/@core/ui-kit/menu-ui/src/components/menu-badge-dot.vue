@@ -12,7 +12,7 @@ withDefaults(defineProps<Props>(), {
 });
 </script>
 <template>
-  <span class="relative mr-1 flex size-1.5">
+  <span class="relative me-1 flex size-1.5">
     <span
       :class="dotClass"
       :style="dotStyle"

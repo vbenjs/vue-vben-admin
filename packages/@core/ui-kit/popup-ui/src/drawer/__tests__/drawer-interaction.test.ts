@@ -53,13 +53,20 @@ async function mountDrawer(options: MountOptions = {}) {
   const host = document.createElement('div');
   document.body.append(host);
 
+  const addEventListener = vi.spyOn(document, 'addEventListener');
   activeApp = createApp(() => h(Consumer));
   activeApp.mount(host);
   await nextTick();
   await nextTick();
   // reka-ui 在 setTimeout(0) 之后才把 document 级的 pointerdown 监听挂上，
-  // 等待一个宏任务，确保遮罩交互在监听器就绪后触发。
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  // 且 2.12 起挂载时机更晚，固定等一个宏任务不再够；
+  // 以 document 上实际注册出 pointerdown 监听为准，确保遮罩交互在监听器就绪后触发。
+  await vi.waitFor(() => {
+    expect(
+      addEventListener.mock.calls.some(([type]) => type === 'pointerdown'),
+    ).toBe(true);
+  });
+  addEventListener.mockRestore();
 
   if (!capturedApi) {
     throw new Error('drawer api was not captured');

@@ -99,7 +99,7 @@ const iconArrowStyle = computed(() => {
       v-show="showArrowIcon"
       :class="[e('icon-arrow')]"
       :style="iconArrowStyle"
-      class="size-4"
+      class="size-4 rtl:-scale-x-100"
     />
   </div>
 </template>

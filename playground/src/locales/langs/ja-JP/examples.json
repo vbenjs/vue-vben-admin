@@ -1,0 +1,94 @@
+{
+  "title": "サンプル",
+  "modal": {
+    "title": "モーダル"
+  },
+  "drawer": {
+    "title": "ドロワー"
+  },
+  "ellipsis": {
+    "title": "EllipsisText"
+  },
+  "form": {
+    "title": "フォーム",
+    "basic": "基本フォーム",
+    "layout": "カスタムレイアウト",
+    "query": "検索フォーム",
+    "valueFormat": "値のフォーマット",
+    "rules": "フォームルール",
+    "dynamic": "動的フォーム",
+    "custom": "カスタムコンポーネント",
+    "api": "API",
+    "merge": "フォームを結合",
+    "scrollToError": "エラー項目までスクロール",
+    "upload-error": "一部のファイルのアップロードに失敗しました",
+    "upload-urls": "ファイルアップロード後のURL",
+    "file": "ファイル",
+    "crop-image": "画像を切り抜く",
+    "upload-image": "クリックして画像をアップロード",
+    "collapsible": "折りたたみ可能なフォーム項目",
+    "labelWidth": "ラベル幅の自動調整"
+  },
+  "vxeTable": {
+    "title": "Vxe テーブル",
+    "basic": "基本テーブル",
+    "remote": "リモート読み込み",
+    "tree": "ツリーテーブル",
+    "fixed": "ヘッダー/列の固定",
+    "virtual": "仮想スクロール",
+    "editCell": "セル編集",
+    "editRow": "行編集",
+    "custom-cell": "カスタムセル",
+    "form": "フォームテーブル",
+    "segmented": "セグメントレイアウト",
+    "viewed": "行マーカー"
+  },
+  "tableAction": {
+    "title": "テーブルアクション"
+  },
+  "captcha": {
+    "title": "認証",
+    "pointSelection": "ポイント選択認証",
+    "sliderCaptcha": "スライダー認証",
+    "sliderRotateCaptcha": "回転認証",
+    "sliderTranslateCaptcha": "スライド認証",
+    "captchaCardTitle": "セキュリティ認証を完了してください",
+    "pageDescription": "画像内の特定の場所をクリックして、ユーザー本人であることを確認します。",
+    "pageTitle": "認証コンポーネントのサンプル",
+    "basic": "基本的な使い方",
+    "titlePlaceholder": "認証タイトルのテキスト",
+    "captchaImageUrlPlaceholder": "認証画像（imgタグのsrc属性値をサポート）",
+    "hintImage": "ヒント画像",
+    "hintText": "ヒントテキスト",
+    "hintImagePlaceholder": "ヒント画像（imgタグのsrc属性値をサポート）",
+    "hintTextPlaceholder": "ヒントテキスト",
+    "showConfirm": "確認ボタンを表示",
+    "hideConfirm": "確認ボタンを非表示",
+    "widthPlaceholder": "認証画像の幅（デフォルト 300px）",
+    "heightPlaceholder": "認証画像の高さ（デフォルト 220px）",
+    "paddingXPlaceholder": "水平方向のパディング（デフォルト 12px）",
+    "paddingYPlaceholder": "垂直方向のパディング（デフォルト 16px）",
+    "index": "インデックス:",
+    "timestamp": "タイムスタンプ:",
+    "x": "x:",
+    "y": "y:"
+  },
+  "resize": {
+    "title": "リサイズ"
+  },
+  "layout": {
+    "col-page": "ColPageレイアウト"
+  },
+  "button-group": {
+    "title": "ボタングループ"
+  },
+  "function": {
+    "contentMenu": "コンテキストメニュー"
+  },
+  "cropper": {
+    "title": "切り抜きツール"
+  },
+  "tiptap": {
+    "title": "リッチテキストエディタ"
+  }
+}

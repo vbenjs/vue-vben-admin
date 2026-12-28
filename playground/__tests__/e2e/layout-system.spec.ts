@@ -576,6 +576,52 @@ test('animates the mobile sidebar without changing the desktop collapse state', 
   expect(layoutPage.context().pages()).toHaveLength(1);
 });
 
+test('mirrors the sidebar, header and content in right-to-left documents', async ({
+  layoutPage,
+}) => {
+  await configureDesktopRolePage(layoutPage);
+  await layoutPage.evaluate(() => {
+    document.documentElement.dir = 'rtl';
+  });
+
+  try {
+    for (const layout of ['sidebar-nav', 'sidebar-mixed-nav'] as const) {
+      for (const collapsed of [false, true]) {
+        await updateLayoutPreferences(layoutPage, {
+          app: { layout },
+          sidebar: { collapsed },
+        });
+        const metrics = await getLayoutMetrics(layoutPage);
+        const main = requireRegion(metrics, 'main');
+        const header = requireRegion(metrics, 'header');
+        const sidebar = await layoutPage
+          .locator('[data-layout-region="sidebar"]')
+          .evaluate((element) => ({
+            contentLeft: Math.min(
+              ...[...element.children].map(
+                (child) => child.getBoundingClientRect().left,
+              ),
+            ),
+            right: element.getBoundingClientRect().right,
+          }));
+
+        expect(sidebar.right).toBe(1440);
+        expect(main.left).toBe(0);
+        expect(Math.abs(sidebar.contentLeft - main.right)).toBeLessThanOrEqual(
+          1,
+        );
+        expect(header.left).toBe(main.left);
+        expect(header.right).toBe(main.right);
+        expectNoViewportOverflow(metrics);
+      }
+    }
+  } finally {
+    await layoutPage.evaluate(() => {
+      document.documentElement.dir = 'ltr';
+    });
+  }
+});
+
 test('records desktop sidebar performance metrics', async ({
   layoutPage,
 }, testInfo) => {

@@ -62,6 +62,14 @@ const localeConfig = defineLocaleConfig({
         vxe: () => import('vxe-pc-ui/es/language/ar-EG'),
       },
     },
+    'ja-JP': {
+      label: '日本語',
+      resources: {
+        dayjs: () => import('dayjs/locale/ja'),
+        ui: () => import('antdv-next/dist/locale/ja_JP'),
+        vxe: () => import('vxe-pc-ui/es/language/ja-JP'),
+      },
+    },
   },
   loadMessages: createMessageLoader(import.meta.glob('./langs/**/*.json')),
 });

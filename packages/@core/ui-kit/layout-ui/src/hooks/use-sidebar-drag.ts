@@ -36,6 +36,7 @@ export function useSidebarDrag() {
     const startX = e.clientX;
     const startWidth = target.getBoundingClientRect().width;
     const startLeft = dragBar.offsetLeft;
+    const widthSign = getComputedStyle(target).direction === 'rtl' ? -1 : 1;
 
     dragBar.classList.add('bg-primary');
     dragBar.classList.remove('bg-primary/30');
@@ -64,7 +65,7 @@ export function useSidebarDrag() {
       }
 
       const deltaX = moveEvent.clientX - startX;
-      let currentWidth = startWidth + deltaX;
+      let currentWidth = startWidth + deltaX * widthSign;
 
       const isOutOfMin = currentWidth < min;
       const isOutOfMax = currentWidth > max;
@@ -73,7 +74,7 @@ export function useSidebarDrag() {
       if (isOutOfMin) currentWidth = min;
       if (isOutOfMax) currentWidth = max;
 
-      const newLeft = startLeft + (currentWidth - startWidth);
+      const newLeft = startLeft + (currentWidth - startWidth) * widthSign;
 
       if (dragOverlay)
         dragOverlay.style.cursor = isOutOfBounds ? 'not-allowed' : 'col-resize';
@@ -96,7 +97,7 @@ export function useSidebarDrag() {
       }
 
       const deltaX = upEvent.clientX - startX;
-      let newWidth = startWidth + deltaX;
+      let newWidth = startWidth + deltaX * widthSign;
 
       newWidth = Math.min(max, Math.max(min, newWidth));
 

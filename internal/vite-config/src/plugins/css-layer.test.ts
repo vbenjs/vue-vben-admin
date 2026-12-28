@@ -48,7 +48,8 @@ function callTransform(plugin: Plugin, code: string, id: string) {
   if (typeof transform !== 'function') {
     throw new TypeError('transform hook is missing');
   }
-  return transform.call(undefined as never, code, id);
+  // 以 rolldown 的 transform 签名（this/code/id/meta 四参）调用；测试不需要真实的 meta。
+  return transform.call(undefined as never, code, id, {} as never);
 }
 
 describe('viteCssLayerPlugin', () => {

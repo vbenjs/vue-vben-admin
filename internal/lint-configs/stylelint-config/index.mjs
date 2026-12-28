@@ -71,6 +71,13 @@ export default {
         ],
       },
     ],
+    // Tailwind 的 @apply 与 SCSS 的 @mixin 在 CSS 语法补丁里另有同名规范语法，跳过前导段校验
+    'at-rule-prelude-no-invalid': [
+      true,
+      {
+        ignoreAtRules: ['apply', 'mixin'],
+      },
+    ],
     'font-family-no-missing-generic-family-keyword': null,
     'function-no-unknown': null,
     'import-notation': null,

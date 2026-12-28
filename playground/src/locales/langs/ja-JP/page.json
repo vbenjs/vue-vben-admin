@@ -1,0 +1,17 @@
+{
+  "auth": {
+    "login": "ログイン",
+    "register": "新規登録",
+    "codeLogin": "認証コードログイン",
+    "qrcodeLogin": "QRコードログイン",
+    "forgetPassword": "パスワードを忘れた場合",
+    "sendingCode": "SMSコードを送信しています...",
+    "codeSentTo": "コードは {0} に送信されました",
+    "profile": "プロフィール"
+  },
+  "dashboard": {
+    "title": "ダッシュボード",
+    "analytics": "分析",
+    "workspace": "ワークスペース"
+  }
+}
