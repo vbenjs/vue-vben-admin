@@ -148,7 +148,7 @@ catalog:
   naive-ui: ^2.45.3
   nitropack: ^2.14.0
   nprogress: ^0.2.0
-  ora: ^9.4.1
+  ora: ^10.0.0
   oxfmt: ^0.75.0
   oxlint: ^1.90.0
   oxlint-tsgolint: ^7.0.2005
