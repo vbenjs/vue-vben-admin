@@ -28,8 +28,16 @@ const routeHolder = vi.hoisted(() => ({
   current: { meta: {}, path: '/' },
 }));
 
+/** 路由声明的静态 meta，模拟 router.resolve 的合并结果。 */
+const routeMetaHolder = vi.hoisted(() => ({
+  map: {} as Record<string, Record<string, unknown>>,
+}));
+
 vi.mock('vue-router', () => ({
   useRoute: () => routeHolder.current,
+  useRouter: () => ({
+    resolve: (path: string) => ({ meta: routeMetaHolder.map[path] ?? {} }),
+  }),
 }));
 
 const storeHolder = vi.hoisted(() => ({
@@ -97,6 +105,7 @@ function cleanup() {
   document.body.innerHTML = '';
   routeHolder.current.path = '/';
   routeHolder.current.meta = {};
+  routeMetaHolder.map = {};
 }
 
 describe('useMixedMenu', () => {
@@ -201,9 +210,11 @@ describe('useMixedMenu', () => {
     }
   });
 
-  it('在声明 hideSidebar 的页面点击顶级菜单时导航以恢复侧边栏', async () => {
+  it('在声明 hideSidebar 的页面点击顶级菜单时导航到记住的可见子页', async () => {
     try {
       storeHolder.accessMenus = createMenus();
+      // 记住的默认子页自身不声明 hideSidebar：导航过去即可恢复侧边栏。
+      routeMetaHolder.map['/system/user'] = {};
       setRoute('/system/user', { hideSidebar: true });
       const api = mountMixedMenu();
       await nextTick();
@@ -217,7 +228,32 @@ describe('useMixedMenu', () => {
       // defaultSubMap 把顶级菜单解析到它的默认子页。
       expect(navigationHolder.fn).toHaveBeenCalledWith('/system/user');
 
-      // 模拟导航落地：路由 meta 不再声明 hideSidebar。
+      // 模拟导航落地：侧边栏随可见子页恢复。
+      routeHolder.current.meta = {};
+      await nextTick();
+      expect(api.sidebarVisible.value).toBe(true);
+    } finally {
+      cleanup();
+    }
+  });
+
+  it('记住的子页自身也声明 hideSidebar 时退回顶级路径', async () => {
+    try {
+      storeHolder.accessMenus = createMenus();
+      // 记住的子页与当前页同源：它自己也声明 hideSidebar，导航回去
+      // 侧边栏依旧隐藏，必须退回顶级菜单路径。
+      routeMetaHolder.map['/system/user'] = { hideSidebar: true };
+      setRoute('/system/user', { hideSidebar: true });
+      const api = mountMixedMenu();
+      await nextTick();
+      expect(api.sidebarVisible.value).toBe(false);
+
+      navigationHolder.fn.mockClear();
+      api.handleMenuSelect('/system');
+
+      expect(navigationHolder.fn).toHaveBeenCalledWith('/system');
+
+      // 模拟导航落地：顶级路径不声明 hideSidebar，侧边栏恢复。
       routeHolder.current.meta = {};
       await nextTick();
       expect(api.sidebarVisible.value).toBe(true);
