@@ -109,6 +109,36 @@ describe('advanced search forms', () => {
     });
   });
 
+  it('uses the global empty value unless the removed field overrides it', async () => {
+    setupVbenForm({ config: { emptyStateValue: null } });
+    try {
+      const { api } = await createForm({
+        schema: [
+          { component: TestInput, defaultValue: 'A', fieldName: 'a' },
+          {
+            component: TestInput,
+            defaultValue: 'B',
+            emptyStateValue: undefined,
+            fieldName: 'b',
+          },
+        ],
+      });
+      api.setAdvancedFields([]);
+      expect(await api.getRawValues()).toStrictEqual({ a: null, b: undefined });
+      expect(await api.getValues()).toEqual({});
+    } finally {
+      setupVbenForm({ config: {} });
+    }
+  });
+
+  it('preserves a form-level null empty value on removal', async () => {
+    const { api } = await createForm({
+      commonConfig: { emptyStateValue: null },
+    });
+    api.setAdvancedFields(['enabled', 'tags']);
+    expect(await api.getRawValues()).toHaveProperty('name', null);
+  });
+
   it('activates programmatic values including zero and false', async () => {
     const { api } = await createForm();
     api.setAdvancedFields([]);
@@ -181,6 +211,34 @@ describe('advanced search forms', () => {
     },
   );
 
+  it.each(['setFieldValue', 'setValues'])(
+    'validates and submits once when %s activates a field with zero debounce',
+    async (method) => {
+      const handleSubmit = vi.fn();
+      const { api } = await createForm({
+        advancedMode: { defaultFields: 0 },
+        changeDebouncedTime: 0,
+        handleSubmit,
+        schema: [
+          { component: TestInput, fieldName: 'a' },
+          { component: TestInput, fieldName: 'b' },
+        ],
+        submitOnChange: true,
+      });
+      vi.useFakeTimers();
+      const validate = vi.spyOn(api, 'validate');
+      await (method === 'setFieldValue'
+        ? api.setFieldValue('b', 'value')
+        : api.setValues({ b: 'value' }));
+      await vi.runAllTimersAsync();
+      expect(validate).toHaveBeenCalledOnce();
+      expect(handleSubmit).toHaveBeenCalledExactlyOnceWith(
+        { b: 'value' },
+        { b: 'value' },
+      );
+    },
+  );
+
   it('submits a newly selected default value once, ignoring layout changes', async () => {
     const handleSubmit = vi.fn();
     const { api, wrapper } = await createForm({
@@ -250,7 +308,7 @@ describe('advanced search forms', () => {
   });
 
   it.each([0, 300])(
-    'detects a selection-only reset with a %d ms debounce',
+    'submits a selection-only reset once with a %d ms debounce',
     async (changeDebouncedTime) => {
       const handleSubmit = vi.fn();
       const { api } = await createForm({
@@ -263,15 +321,17 @@ describe('advanced search forms', () => {
       await vi.advanceTimersByTimeAsync(400);
       handleSubmit.mockClear();
       const before = await api.getValues();
-      expect(await api.resetAndCheckAutoSubmit()).toBe(true);
+      await api.reset();
       expect(await api.getValues()).toEqual(before);
       await vi.advanceTimersByTimeAsync(400);
       expect(handleSubmit).toHaveBeenCalledOnce();
-      expect(await api.resetAndCheckAutoSubmit()).toBe(false);
+      await api.reset();
+      await vi.advanceTimersByTimeAsync(400);
+      expect(handleSubmit).toHaveBeenCalledOnce();
     },
   );
 
-  it('recognizes a pending submit even if reset changes nothing', async () => {
+  it('keeps a pending submit when a standalone reset changes nothing', async () => {
     const handleSubmit = vi.fn();
     const { api } = await createForm({ submitOnChange: true, handleSubmit });
     vi.useFakeTimers();
@@ -279,10 +339,9 @@ describe('advanced search forms', () => {
     await flushPromises();
     api.setAdvancedFields(['name', 'enabled', 'tags']);
     await flushPromises();
-    expect(await api.resetAndCheckAutoSubmit()).toBe(true);
+    await api.reset();
     await vi.advanceTimersByTimeAsync(400);
     expect(handleSubmit).toHaveBeenCalledOnce();
-    expect(await api.resetAndCheckAutoSubmit()).toBe(false);
   });
 
   it.each([false, true])(
@@ -307,7 +366,7 @@ describe('advanced search forms', () => {
       await api.setFieldValue('name', 'valid');
       await vi.runAllTimersAsync();
       expect(handleSubmit).toHaveBeenCalledOnce();
-      expect(await api.resetAndCheckAutoSubmit()).toBe(true);
+      await api.reset();
       await vi.runAllTimersAsync();
       expect(api.form.errors.name).toBeTruthy();
       expect(handleSubmit).toHaveBeenCalledOnce();
@@ -319,7 +378,7 @@ describe('advanced search forms', () => {
     const { api } = await createForm({ handleSubmit });
     vi.useFakeTimers();
     await api.setFieldValue('name', 'changed');
-    expect(await api.resetAndCheckAutoSubmit()).toBe(false);
+    await api.reset();
     await vi.advanceTimersByTimeAsync(400);
     expect(handleSubmit).not.toHaveBeenCalled();
     expect(await api.getValues()).toEqual({ tenant: 'fixed', name: 'first' });

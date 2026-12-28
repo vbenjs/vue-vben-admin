@@ -27,9 +27,8 @@ import {
   StateHandler,
 } from '@vben-core/shared/utils';
 
-import { useDebounceFn } from '@vueuse/core';
-
 import { isChildField, useAdvancedMode } from './advanced-mode';
+import { DEFAULT_FORM_COMMON_CONFIG } from './config';
 import { warnDeprecatedOnce } from './deprecation';
 import { resolveFieldNamePath, setValueByFieldName } from './field-name';
 import { decodeFormValues, encodeFormValues } from './form-codec';
@@ -135,21 +134,12 @@ export class FormApi<
 
   private readonly advanced = useAdvancedMode();
 
-  private autoSubmitCount = 0;
+  private autoSubmitTimer?: ReturnType<typeof setTimeout>;
 
   /**
    * 组件实例映射
    */
   private componentRefMap: Map<string, unknown> = new Map();
-
-  private readonly debouncedAutoSubmit = useDebounceFn(
-    async () => {
-      if (!this.state?.submitOnChange) return;
-      this.autoSubmitCount++;
-      await this.validateAndSubmit();
-    },
-    () => this.state?.changeDebouncedTime ?? 300,
-  );
 
   // 最后一次点击提交时的表单值
   private latestSubmissionValues: null | Partial<TSubmitValues> = null;
@@ -182,6 +172,12 @@ export class FormApi<
     this.stateHandler = new StateHandler();
     bindMethods(this);
     this.advanced.sync(this.state.schema ?? [], this.state.advancedMode);
+  }
+
+  /** @internal 取消尚未执行的自动提交。 */
+  cancelAutoSubmit() {
+    clearTimeout(this.autoSubmitTimer);
+    this.autoSubmitTimer = undefined;
   }
 
   async clearValidation(
@@ -432,17 +428,6 @@ export class FormApi<
     return form.reset(state, opts);
   }
 
-  /** @internal 重置查询表单，返回是否已触发自动提交或仍在等待防抖。 */
-  async resetAndCheckAutoSubmit() {
-    const count = this.autoSubmitCount;
-    await this.reset();
-    // 防抖时间为 0 时，重置期间已开始校验，此时 isPending 为 false。
-    return (
-      this.autoSubmitCount !== count ||
-      (!!this.state?.submitOnChange && this.debouncedAutoSubmit.isPending.value)
-    );
-  }
-
   /** @deprecated Use `reset` instead. */
   async resetForm(
     state?: FormResetState<TFormValues>,
@@ -466,7 +451,12 @@ export class FormApi<
 
   /** @internal 字段值和已选条件共用同一个防抖任务。 */
   scheduleAutoSubmit() {
-    void this.debouncedAutoSubmit();
+    this.cancelAutoSubmit();
+    // 即使延迟为 0，也让条件激活、nextTick 挂载和赋值合并为一次提交。
+    this.autoSubmitTimer = setTimeout(() => {
+      this.autoSubmitTimer = undefined;
+      if (this.state?.submitOnChange) void this.validateAndSubmit();
+    }, this.state?.changeDebouncedTime ?? 300);
   }
 
   /**
@@ -506,15 +496,18 @@ export class FormApi<
   /** 设置高级模式的已选字段列表 */
   setAdvancedFields(fields: string[]) {
     const removed = this.advanced.select(fields);
-    for (const {
-      fieldName,
-      emptyStateValue = this.state?.commonConfig?.emptyStateValue,
-    } of removed) {
+    const { emptyStateValue = DEFAULT_FORM_COMMON_CONFIG.emptyStateValue } =
+      this.state?.commonConfig ?? {};
+    for (const field of removed) {
+      const { fieldName } = field;
       // 未填写的嵌套字段无需写回空值，否则会创建本不存在的父对象。
       if (this.form.getFieldValue?.(fieldName) !== undefined) {
+        const value = Object.hasOwn(field, 'emptyStateValue')
+          ? field.emptyStateValue
+          : emptyStateValue;
         void this.form.setFieldValue(
           fieldName,
-          emptyStateValue as FormFieldValue<TFormValues, string>,
+          value as FormFieldValue<TFormValues, string>,
           false,
         );
       }
@@ -670,7 +663,7 @@ export class FormApi<
   }
 
   unmount() {
-    this.debouncedAutoSubmit.cancel();
+    this.cancelAutoSubmit();
     void this.form?.reset?.();
     // this.state = null;
     this.componentRefMap = new Map();

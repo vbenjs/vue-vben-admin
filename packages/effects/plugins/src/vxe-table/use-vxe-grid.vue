@@ -10,7 +10,7 @@ import type {
 
 import type { SetupContext } from 'vue';
 
-import type { VbenFormProps } from '@vben-core/form-ui';
+import type { FormValues, VbenFormProps } from '@vben-core/form-ui';
 
 import type { ExtendedVxeGridApi, VxeGridProps } from './types';
 
@@ -32,7 +32,13 @@ import { usePriorityValues } from '@vben/hooks';
 import { EmptyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 import { usePreferences } from '@vben/preferences';
-import { cloneDeep, cn, isBoolean, mergeWithArrayOverride } from '@vben/utils';
+import {
+  cloneDeep,
+  cn,
+  isBoolean,
+  isEqual,
+  mergeWithArrayOverride,
+} from '@vben/utils';
 
 import { VbenHelpTooltip, VbenLoading } from '@vben-core/shadcn-ui';
 
@@ -126,11 +132,13 @@ const [Form, formApi] = useTableForm({
     formApi.setLatestSubmissionValues(toRaw(formValues));
     props.api.reload(formValues);
   },
-  handleReset: async () => {
-    const autoSubmit = await formApi.resetAndCheckAutoSubmit();
+  handleReset: async (prevValues: FormValues) => {
+    await formApi.reset();
     const formValues = await formApi.getValues();
     formApi.setLatestSubmissionValues(formValues);
-    if (!autoSubmit) {
+    // 参数未变时直接刷新，取消待执行的自动提交以免重复查询。
+    if (!formOptions.value?.submitOnChange || isEqual(prevValues, formValues)) {
+      formApi.cancelAutoSubmit();
       props.api.reload(formValues);
     }
   },

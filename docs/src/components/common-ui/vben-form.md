@@ -282,7 +282,7 @@ searchApi.setAdvancedFields(['name', 'category']);
 - `showCollapseButton` 和 `collapsed` 控制额外条件区的展开与收起，`collapsedRows` 在高级模式下不生效。展开按钮显示已填写的额外条件数。`0` 和 `false` 计入数量，空字符串和空数组不计入。设置 `showConditionCount: false` 可隐藏计数。
 - 未选择的候选字段不挂载、不参与校验，也不进入 `getValues()` 的结果。移除或替换条件会清空旧值及错误。`getRawValues()` 仍返回完整的原始表单状态。
 - `setAdvancedFields` 指定完整的已选字段列表。通过 `setValues` 或 `setFieldValue` 为候选字段赋非 `undefined` 值时，表单自动选中该字段，保留原有条件及其值。给数组子字段赋值时会选中整个数组条件。
-- `reset()` 会恢复初始条件和字段默认值。开启 `submitOnChange` 后，增删、切换条件或重置引起的变化都会触发防抖提交。重置前尚未执行的防抖任务会与本次变化合并，校验通过后提交重置后的值。
+- `reset()` 会恢复初始条件和字段默认值。开启 `submitOnChange` 后，增删、切换条件或重置引起的变化都会触发防抖提交。在 VXE 表格中，若重置前后的查询参数相同，表格会取消待执行的自动提交并直接刷新一次。
 - 替换 schema 时保留仍可用的已选条件。若原有选择全部失效，则使用新 schema 的默认条件。通过 `setAdvancedFields([])` 主动清空的选择会保持为空。
 - 隐藏字段、分组和联动字段默认按普通表单项渲染。设置 `dependencies.advancedSelectable: true` 可将联动字段加入候选条件。联动隐藏输入框后仍保留已选条件及其提交值，用户可以切换字段或删除额外条件。
 
@@ -538,6 +538,7 @@ const submitting = formApi.form.useSelector((state) => state.meta.submitting);
 | schema | 表单项的每一项配置 | `FormSchema[]` | - |
 | submitOnEnter | 按下回车健时提交表单 | `boolean` | false |
 | submitOnChange | 字段值改变时提交表单(内部防抖，这个属性一般用于表格的搜索表单) | `boolean` | false |
+| changeDebouncedTime | 自动提交的防抖时间（毫秒）。设为 `0` 时仍会在下一轮事件循环提交，合并同一轮中的多次变化 | `number` | 300 |
 | compact | 是否紧凑模式(忽略为校验信息所预留的空间) | `boolean` | false |
 | scrollToFirstError | 表单验证失败时是否自动滚动到第一个错误字段 | `boolean` | false |
 
