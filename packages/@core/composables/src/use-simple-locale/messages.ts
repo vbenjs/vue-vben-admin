@@ -31,6 +31,10 @@ export const standaloneMessages: Record<string, Record<string, string>> = {
     'common.toggle-sidebar': 'تبديل الشريط الجانبي',
   },
   'ja-JP': {
+    'common.add-condition': '条件を追加',
+    'common.remove-condition': '条件を削除',
+    'common.condition-field': '検索項目',
+    'common.condition-and': 'かつ',
     'common.cancel': 'キャンセル',
     'common.collapse': '折りたたむ',
     'common.confirm': '確認',
