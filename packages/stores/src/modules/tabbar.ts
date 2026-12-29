@@ -148,24 +148,22 @@ export const useTabbarStore = defineStore('core-tabbar', {
         const maxNumOfOpenTab = routeTab?.meta?.maxNumOfOpenTab ?? -1;
         // 如果动态路由层级大于 0 了，那么就要限制该路由的打开数限制了
         // 获取到已经打开的动态路由数, 判断是否大于某一个值
+        let closeIndex = -1;
         if (
           maxNumOfOpenTab > 0 &&
           this.tabs.filter((tab) => tab.name === routeTab.name).length >=
             maxNumOfOpenTab
         ) {
-          // 关闭第一个
-          const index = this.tabs.findIndex(
-            (item) => item.name === routeTab.name,
+          // 关闭第一个未固定的同名标签页
+          closeIndex = this.tabs.findIndex(
+            (item) => item.name === routeTab.name && !isAffixTab(item),
           );
-          index !== -1 && this.tabs.splice(index, 1);
-        } else if (maxCount > 0 && this.tabs.length >= maxCount) {
-          // 关闭第一个
-          const index = this.tabs.findIndex(
-            (item) =>
-              !Reflect.has(item.meta, 'affixTab') || !item.meta.affixTab,
-          );
-          index !== -1 && this.tabs.splice(index, 1);
         }
+        if (closeIndex === -1 && maxCount > 0 && this.tabs.length >= maxCount) {
+          // 关闭第一个未固定的标签页
+          closeIndex = this.tabs.findIndex((item) => !isAffixTab(item));
+        }
+        closeIndex !== -1 && this.tabs.splice(closeIndex, 1);
         this.tabs.push(tab);
       } else {
         // 页面已经存在，不重复添加选项卡，只更新选项卡参数

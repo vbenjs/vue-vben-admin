@@ -1,7 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
+import { preferences, updatePreferences } from '@vben-core/preferences';
+
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getTabKey, useTabbarStore } from './tabbar';
 
@@ -464,5 +466,56 @@ describe('useAccessStore', () => {
       'A',
       'B',
     ]);
+  });
+
+  describe('open tab limits', () => {
+    const defaultMaxCount = preferences.tabbar.maxCount;
+
+    afterEach(() => {
+      updatePreferences({ tabbar: { maxCount: defaultMaxCount } });
+    });
+
+    function openTab(name: string, id = '', maxNumOfOpenTab?: number) {
+      const path = `/${name.toLowerCase()}${id && `/${id}`}`;
+      return useTabbarStore().addTab({
+        fullPath: path,
+        meta: { maxNumOfOpenTab },
+        name,
+        path,
+      } as any);
+    }
+
+    function openedKeys() {
+      return useTabbarStore().getTabs.map((item) => item.key);
+    }
+
+    it('closes the earliest tab of the route at maxNumOfOpenTab', () => {
+      openTab('Home');
+      openTab('Detail', '1', 2);
+      openTab('Detail', '2', 2);
+      openTab('Detail', '3', 2);
+
+      expect(openedKeys()).toEqual(['/home', '/detail/2', '/detail/3']);
+    });
+
+    it('keeps a pinned tab at maxNumOfOpenTab', async () => {
+      const store = useTabbarStore();
+      await store.pinTab(openTab('Detail', '1', 2));
+      openTab('Detail', '2', 2);
+      openTab('Detail', '3', 2);
+
+      expect(openedKeys()).toEqual(['/detail/1', '/detail/3']);
+    });
+
+    it('still applies maxCount when every tab of the route is pinned', async () => {
+      updatePreferences({ tabbar: { maxCount: 3 } });
+      const store = useTabbarStore();
+      openTab('Home');
+      await store.pinTab(openTab('Detail', '1', 2));
+      await store.pinTab(openTab('Detail', '2', 2));
+      openTab('Detail', '3', 2);
+
+      expect(openedKeys()).toEqual(['/detail/1', '/detail/2', '/detail/3']);
+    });
   });
 });
