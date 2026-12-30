@@ -170,6 +170,7 @@ import type { HttpResponse } from '@vben/request';
 import { useAppConfig } from '@vben/hooks';
 import { preferences } from '@vben/preferences';
 import {
+  authenticateRequestInterceptor,
   authenticateResponseInterceptor,
   errorMessageResponseInterceptor,
   RequestClient,
@@ -229,6 +230,17 @@ function createRequestClient(baseURL: string) {
       return config;
     },
   });
+
+  // Refresh a token that is about to expire before sending the request
+  client.addRequestInterceptor(
+    authenticateRequestInterceptor({
+      client,
+      doRefreshToken,
+      enableRefreshToken: preferences.app.enableRefreshToken,
+      formatToken,
+      getToken: () => useAccessStore().accessToken,
+    }),
+  );
 
   // Deal Response Data
   client.addResponseInterceptor<HttpResponse>({
@@ -329,6 +341,38 @@ async function doRefreshToken() {
   return newToken;
 }
 ```
+
+### Refreshing Before a Request
+
+When `enableRefreshToken` is on, `authenticateRequestInterceptor` refreshes a JWT that expires within 60 seconds before the request is sent. This also covers `requestSSE` and `postSSE`, which cannot refresh the token after a 401.
+
+If your backend returns the expiry time next to the tokens, store it on login and in `doRefreshToken`, then pass `shouldRefreshToken` to the existing registration in `src/api/request.ts`:
+
+```ts
+// Call this on login and in doRefreshToken. expiresAt is a timestamp in milliseconds
+export function saveTokenExpiry(expiresAt: number) {
+  localStorage.setItem('token-expires-at', String(expiresAt));
+}
+
+client.addRequestInterceptor(
+  authenticateRequestInterceptor({
+    client,
+    doRefreshToken,
+    enableRefreshToken: preferences.app.enableRefreshToken,
+    formatToken,
+    getToken: () => useAccessStore().accessToken,
+    // Refresh within 60 seconds of expiry
+    shouldRefreshToken: () => {
+      const expiresAt = Number(localStorage.getItem('token-expires-at'));
+      return expiresAt > 0 && expiresAt - Date.now() <= 60_000;
+    },
+  }),
+);
+```
+
+To only change the lead time for a JWT, use `shouldRefreshToken: (token) => isJwtExpiring(token, 30)`. Keep the lead time shorter than the token lifetime, otherwise ongoing requests refresh the token every 10 seconds.
+
+If the early refresh fails, the request is sent with the current token and a 401 is handled as before. The refresh API must use a client without this interceptor (such as `baseRequestClient`), otherwise it waits for itself.
 
 ## Data Mocking
 

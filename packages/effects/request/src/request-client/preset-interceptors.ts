@@ -1,10 +1,42 @@
 import type { RequestClient } from './request-client';
-import type { MakeErrorMessageFn, ResponseInterceptorConfig } from './types';
+import type {
+  MakeErrorMessageFn,
+  RequestInterceptorConfig,
+  ResponseInterceptorConfig,
+} from './types';
 
 import { $t } from '@vben/locales';
 import { isFunction } from '@vben/utils';
 
 import axios from 'axios';
+
+import { isJwtExpiring } from './token-expiry';
+
+/** 提前刷新后，再次对当前 token 提前刷新的最小间隔（毫秒） */
+const REFRESH_RETRY_COOLDOWN = 10_000;
+
+/**
+ * Rejects a request that was never sent because the refresh it waited for failed.
+ * Axios passes request interceptor rejections to the response interceptors, so
+ * a 401 of the refresh call must not be mistaken for a 401 of this request.
+ */
+class TokenRefreshError extends Error {
+  public readonly response?: unknown;
+
+  constructor(cause: any) {
+    super(cause?.message ?? 'Token refresh failed', { cause });
+    this.name = 'TokenRefreshError';
+    this.response = cause?.response;
+  }
+}
+
+/** Tells queued 401 requests to run the regular refresh and re-authentication. */
+class EarlyRefreshError extends Error {
+  constructor(cause: unknown) {
+    super('Early token refresh failed', { cause });
+    this.name = 'EarlyRefreshError';
+  }
+}
 
 export const defaultResponseInterceptor = ({
   // 已发布包的运行时契约：JS 消费方可能省略任一参数，省略时按上游
@@ -46,6 +78,116 @@ export const defaultResponseInterceptor = ({
   };
 };
 
+/**
+ * 请求发送前检查 token，即将过期时先刷新再发送请求。
+ * 检查或刷新失败时使用当前 token 继续请求，由 authenticateResponseInterceptor 处理后续的 401。
+ */
+export const authenticateRequestInterceptor = ({
+  client,
+  doRefreshToken,
+  enableRefreshToken,
+  formatToken,
+  getToken,
+  shouldRefreshToken = isJwtExpiring,
+}: {
+  client: RequestClient;
+  /** 刷新 token，内部不能使用注册了该拦截器的 client，否则刷新请求会等待自身完成 */
+  doRefreshToken: () => Promise<string>;
+  enableRefreshToken: boolean;
+  formatToken: (token: string) => null | string;
+  /** 获取当前 token */
+  getToken: () => null | string;
+  /** 判断是否需要提前刷新，默认在 JWT 过期前 60 秒内刷新 */
+  shouldRefreshToken?: (token: string) => boolean | Promise<boolean>;
+}): RequestInterceptorConfig => {
+  let pendingRefresh: null | Promise<null | string> = null;
+  let cooldownToken: null | string = null;
+  let cooldownUntil = 0;
+
+  async function isExpiring(token: string) {
+    try {
+      return await shouldRefreshToken(token);
+    } catch (error) {
+      console.warn('Failed to check the access token.', error);
+      return false;
+    }
+  }
+
+  async function refresh(token: string) {
+    let newToken: null | string = null;
+    let refreshError: unknown;
+    client.isRefreshing = true;
+    try {
+      newToken = (await doRefreshToken()) || null;
+    } catch (error) {
+      refreshError = error;
+    }
+    if (!newToken) {
+      console.warn('Early token refresh failed.', refreshError);
+    }
+    // A new token may count as expiring too (short lifetime, client clock ahead)
+    cooldownToken = newToken ?? token;
+    cooldownUntil = Date.now() + REFRESH_RETRY_COOLDOWN;
+
+    // Reset first: after a failure, a queued 401 starts a regular refresh
+    const queue = client.refreshTokenQueue;
+    client.refreshTokenQueue = [];
+    client.isRefreshing = false;
+    pendingRefresh = null;
+    queue.forEach((callback) =>
+      newToken
+        ? callback(newToken)
+        : callback(null, new EarlyRefreshError(refreshError)),
+    );
+    return newToken;
+  }
+
+  return {
+    fulfilled: async (config) => {
+      const token = getToken();
+      if (
+        !enableRefreshToken ||
+        !token ||
+        (config as { __isRetryRequest?: boolean }).__isRetryRequest ||
+        !(await isExpiring(token))
+      ) {
+        return config;
+      }
+
+      let newToken: null | string;
+      if (getToken() !== token) {
+        // Must come first: `isRefreshing` stays true during re-authentication,
+        // when the queue has already been flushed.
+        newToken = getToken();
+      } else if (pendingRefresh) {
+        newToken = await pendingRefresh;
+      } else if (client.isRefreshing) {
+        newToken = await new Promise<string>((resolve, reject) => {
+          client.refreshTokenQueue.push((refreshedToken, refreshError) => {
+            if (refreshedToken) {
+              resolve(refreshedToken);
+            } else {
+              reject(new TokenRefreshError(refreshError));
+            }
+          });
+        });
+      } else if (token === cooldownToken && Date.now() < cooldownUntil) {
+        return config;
+      } else {
+        pendingRefresh = refresh(token);
+        newToken = await pendingRefresh;
+      }
+
+      // Axios runs request interceptors in reverse registration order while SSE
+      // runs them in order, so the header may already hold the previous token.
+      if (newToken) {
+        config.headers.Authorization = formatToken(newToken);
+      }
+      return config;
+    },
+  };
+};
+
 export const authenticateResponseInterceptor = ({
   client,
   doReAuthenticate,
@@ -59,11 +201,11 @@ export const authenticateResponseInterceptor = ({
   enableRefreshToken: boolean;
   formatToken: (token: string) => null | string;
 }): ResponseInterceptorConfig => {
-  return {
-    rejected: async (error) => {
+  const interceptor = {
+    rejected: async (error: any): Promise<any> => {
       const { config, response } = error;
-      // 如果不是 401 错误，直接抛出异常
-      if (response?.status !== 401) {
+      // 如果不是 401 错误，或者请求因刷新 token 失败而未发送，直接抛出异常
+      if (response?.status !== 401 || error instanceof TokenRefreshError) {
         throw error;
       }
       // 判断是否启用了 refreshToken 功能
@@ -76,6 +218,10 @@ export const authenticateResponseInterceptor = ({
       if (client.isRefreshing) {
         return new Promise((resolve, reject) => {
           client.refreshTokenQueue.push((newToken, refreshError) => {
+            if (refreshError instanceof EarlyRefreshError) {
+              resolve(interceptor.rejected(error));
+              return;
+            }
             if (!newToken) {
               // Replaying the request without a token would only fail with
               // another 401 and start a second refresh attempt.
@@ -120,6 +266,7 @@ export const authenticateResponseInterceptor = ({
       }
     },
   };
+  return interceptor;
 };
 
 export const errorMessageResponseInterceptor = (

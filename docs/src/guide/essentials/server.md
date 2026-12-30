@@ -200,6 +200,7 @@ import type { HttpResponse } from '@vben/request';
 import { useAppConfig } from '@vben/hooks';
 import { preferences } from '@vben/preferences';
 import {
+  authenticateRequestInterceptor,
   authenticateResponseInterceptor,
   errorMessageResponseInterceptor,
   RequestClient,
@@ -262,6 +263,17 @@ function createRequestClient(baseURL: string) {
       return config;
     },
   });
+
+  // token即将过期时，在请求发送前刷新
+  client.addRequestInterceptor(
+    authenticateRequestInterceptor({
+      client,
+      doRefreshToken,
+      enableRefreshToken: preferences.app.enableRefreshToken,
+      formatToken,
+      getToken: () => useAccessStore().accessToken,
+    }),
+  );
 
   // 处理返回的响应数据格式。会根据responseReturn指定的类型返回对应的数据
   client.addResponseInterceptor(
@@ -360,6 +372,38 @@ async function doRefreshToken() {
   return newToken;
 }
 ```
+
+### 请求前刷新 Token
+
+开启 `enableRefreshToken` 后，如果 JWT 将在 60 秒内过期，`authenticateRequestInterceptor` 会在发送请求前先刷新 token。`requestSSE` 和 `postSSE` 无法在 401 后刷新 token，但同样会执行该检查。
+
+如果后端在返回 token 的同时返回了过期时间，可以在登录和 `doRefreshToken` 中保存它，并在 `src/api/request.ts` 已有的注册中传入 `shouldRefreshToken`：
+
+```ts
+// 在登录和 doRefreshToken 中调用，expiresAt 为毫秒时间戳
+export function saveTokenExpiry(expiresAt: number) {
+  localStorage.setItem('token-expires-at', String(expiresAt));
+}
+
+client.addRequestInterceptor(
+  authenticateRequestInterceptor({
+    client,
+    doRefreshToken,
+    enableRefreshToken: preferences.app.enableRefreshToken,
+    formatToken,
+    getToken: () => useAccessStore().accessToken,
+    // 过期前 60 秒内刷新
+    shouldRefreshToken: () => {
+      const expiresAt = Number(localStorage.getItem('token-expires-at'));
+      return expiresAt > 0 && expiresAt - Date.now() <= 60_000;
+    },
+  }),
+);
+```
+
+如果只需要调整 JWT 的提前量，可以使用 `shouldRefreshToken: (token) => isJwtExpiring(token, 30)`。提前量应小于 token 的有效期，否则持续发送请求时，每 10 秒就会刷新一次。
+
+提前刷新失败时，请求会携带当前 token 继续发送，401 仍按原有逻辑处理。刷新接口必须使用没有注册该拦截器的 client（如 `baseRequestClient`），否则会等待自身完成。
 
 ## 数据 Mock
 

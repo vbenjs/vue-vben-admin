@@ -7,6 +7,7 @@ import { useAppConfig } from '@vben/hooks';
 import { i18n } from '@vben/locales';
 import { preferences } from '@vben/preferences';
 import {
+  authenticateRequestInterceptor,
   authenticateResponseInterceptor,
   defaultResponseInterceptor,
   errorMessageResponseInterceptor,
@@ -71,6 +72,17 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       return config;
     },
   });
+
+  // token即将过期时，在请求发送前刷新
+  client.addRequestInterceptor(
+    authenticateRequestInterceptor({
+      client,
+      doRefreshToken,
+      enableRefreshToken: preferences.app.enableRefreshToken,
+      formatToken,
+      getToken: () => useAccessStore().accessToken,
+    }),
+  );
 
   // 处理返回的响应数据格式
   client.addResponseInterceptor(
