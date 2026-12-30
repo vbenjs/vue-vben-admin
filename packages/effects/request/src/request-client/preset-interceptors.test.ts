@@ -303,12 +303,47 @@ describe('authenticateRequestInterceptor', () => {
 
     // The queue is flushed, but `isRefreshing` stays true until this finishes.
     finishCheck(true);
-    await late;
+    await expect(late).rejects.toMatchObject({ code: 'ERR_CANCELED' });
     expect(client.isRefreshing).toBe(true);
 
     finishReAuthenticate();
     await expect(early).rejects.toThrow('refresh failed');
   });
+
+  it.each([true, false])(
+    'follows a logout or new login during an async check (expiring: %s)',
+    async (expiring) => {
+      replyWith();
+      let finishCheck = (_expiring: boolean) => {};
+      const { client, makeErrorMessage, refreshToken } = createClient({
+        // The header is set before the check, as in requestSSE
+        headerFirst: false,
+        shouldRefreshToken: () =>
+          new Promise<boolean>((resolve) => {
+            finishCheck = resolve;
+          }),
+      });
+      const requestWhile = async (token: null | string) => {
+        currentToken = 'old';
+        const check = finishCheck;
+        const request = client.get('/a');
+        await vi.waitUntil(() => finishCheck !== check, { interval: 1 });
+        currentToken = token;
+        finishCheck(expiring);
+        return request;
+      };
+
+      await expect(requestWhile(null)).rejects.toMatchObject({
+        code: 'ERR_CANCELED',
+      });
+      expect(sent).toEqual([]);
+
+      await requestWhile('new-login');
+      expect(sent).toEqual(['/a new-login']);
+      expect(refreshToken).not.toHaveBeenCalled();
+      expect(makeErrorMessage).not.toHaveBeenCalled();
+    },
+  );
 
   it('settles requests that arrive while re-authentication is pending', async () => {
     replyWith('old');

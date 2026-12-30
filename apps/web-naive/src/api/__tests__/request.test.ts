@@ -44,10 +44,13 @@ describe('requestClient token refresh', () => {
     useAccessStore().setAccessToken(`header.${payload}.signature`);
   });
 
-  // Starts a request and runs `onRefresh` before the refresh response arrives.
-  function requestWhile(onRefresh: () => void) {
+  // Starts a request and runs `onRefresh` before the refresh settles.
+  function requestWhile(onRefresh: () => void, refreshError?: Error) {
     vi.mocked(refreshTokenApi).mockImplementation(async () => {
       onRefresh();
+      if (refreshError) {
+        throw refreshError;
+      }
       return { data: 'refreshed', status: 0 };
     });
     return requestClient.get('/a', { adapter });
@@ -58,19 +61,35 @@ describe('requestClient token refresh', () => {
     expect(useAccessStore().accessToken).toBe('refreshed');
   });
 
-  it('drops the refreshed token after a logout', async () => {
-    await expect(
-      requestWhile(() => useAccessStore().$reset()),
-    ).rejects.toMatchObject({ code: 'ERR_CANCELED' });
-    expect(useAccessStore().accessToken).toBeNull();
-    expect(adapter).not.toHaveBeenCalled();
-    expect(mocks.logout).not.toHaveBeenCalled();
+  it('sends the request with the current token when the refresh fails', async () => {
+    const token = useAccessStore().accessToken;
+    await expect(requestWhile(() => {}, new Error('offline'))).resolves.toBe(
+      `Bearer ${token}`,
+    );
+    expect(useAccessStore().accessToken).toBe(token);
   });
 
-  it('keeps the token of a new login', async () => {
-    await expect(
-      requestWhile(() => useAccessStore().setAccessToken('new-login')),
-    ).resolves.toBe('Bearer new-login');
-    expect(useAccessStore().accessToken).toBe('new-login');
+  describe.each([
+    ['succeeds', undefined],
+    ['fails', new Error('offline')],
+  ])('when the refresh %s', (_name, refreshError) => {
+    it('cancels the request after a logout', async () => {
+      await expect(
+        requestWhile(() => useAccessStore().$reset(), refreshError),
+      ).rejects.toMatchObject({ code: 'ERR_CANCELED' });
+      expect(useAccessStore().accessToken).toBeNull();
+      expect(adapter).not.toHaveBeenCalled();
+      expect(mocks.logout).not.toHaveBeenCalled();
+    });
+
+    it('keeps the token of a new login', async () => {
+      await expect(
+        requestWhile(
+          () => useAccessStore().setAccessToken('new-login'),
+          refreshError,
+        ),
+      ).resolves.toBe('Bearer new-login');
+      expect(useAccessStore().accessToken).toBe('new-login');
+    });
   });
 });

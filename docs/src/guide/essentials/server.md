@@ -245,7 +245,16 @@ function createRequestClient(baseURL: string) {
   async function doRefreshToken() {
     const accessStore = useAccessStore();
     const token = accessStore.accessToken;
-    const resp = await refreshTokenApi();
+    let newToken = '';
+    try {
+      const resp = await refreshTokenApi();
+      newToken = resp.data;
+    } catch (error) {
+      // token 未变化才是真正的刷新失败，否则按下面的登出或重新登录处理
+      if (accessStore.accessToken === token) {
+        throw error;
+      }
+    }
     const currentToken = accessStore.accessToken;
     // 刷新期间已登出或重新登录，不能再写入本次刷新的 token
     if (currentToken !== token) {
@@ -255,7 +264,6 @@ function createRequestClient(baseURL: string) {
       }
       return currentToken;
     }
-    const newToken = resp.data;
     accessStore.setAccessToken(newToken);
     return newToken;
   }
@@ -377,8 +385,17 @@ function formatToken(token: null | string) {
 async function doRefreshToken() {
   const accessStore = useAccessStore();
   const token = accessStore.accessToken;
-  // 这里调整为你的刷新token接口
-  const resp = await refreshTokenApi();
+  let newToken = '';
+  try {
+    // 这里调整为你的刷新token接口
+    const resp = await refreshTokenApi();
+    newToken = resp.data;
+  } catch (error) {
+    // token 未变化才是真正的刷新失败，否则按下面的登出或重新登录处理
+    if (accessStore.accessToken === token) {
+      throw error;
+    }
+  }
   const currentToken = accessStore.accessToken;
   // 刷新期间已登出或重新登录，不能再写入本次刷新的 token
   if (currentToken !== token) {
@@ -388,7 +405,6 @@ async function doRefreshToken() {
     }
     return currentToken;
   }
-  const newToken = resp.data;
   accessStore.setAccessToken(newToken);
   return newToken;
 }

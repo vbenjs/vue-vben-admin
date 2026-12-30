@@ -121,9 +121,9 @@ export const authenticateRequestInterceptor = ({
     let refreshError: unknown;
     client.isRefreshing = true;
     try {
-      // Deferred, so that a synchronous throw cannot settle this function
+      // Wrapped, so that a synchronous throw cannot settle this function
       // before the caller has assigned `pendingRefresh`.
-      newToken = (await Promise.resolve().then(() => doRefreshToken())) || null;
+      newToken = (await (async () => doRefreshToken())()) || null;
     } catch (error) {
       refreshError = error;
     }
@@ -160,15 +160,23 @@ export const authenticateRequestInterceptor = ({
       if (
         !enableRefreshToken ||
         !token ||
-        (config as { __isRetryRequest?: boolean }).__isRetryRequest ||
-        !(await isExpiring(token))
+        (config as { __isRetryRequest?: boolean }).__isRetryRequest
       ) {
         return config;
       }
 
+      const expiring = await isExpiring(token);
+      // The check may be asynchronous, so the user may have logged out or in
+      const currentToken = getToken();
+      if (!currentToken) {
+        throw new axios.CanceledError('Logged out during token check');
+      }
+
       let newToken: null | string;
-      if (getToken() !== token) {
-        newToken = getToken();
+      if (currentToken !== token) {
+        newToken = currentToken;
+      } else if (!expiring) {
+        return config;
       } else if (client.isReAuthenticating) {
         // The queue has already been flushed, nothing would release the request
         return config;

@@ -212,7 +212,16 @@ function createRequestClient(baseURL: string) {
   async function doRefreshToken() {
     const accessStore = useAccessStore();
     const token = accessStore.accessToken;
-    const resp = await refreshTokenApi();
+    let newToken = '';
+    try {
+      const resp = await refreshTokenApi();
+      newToken = resp.data;
+    } catch (error) {
+      // Unless the token changed meanwhile, this is a regular failure
+      if (accessStore.accessToken === token) {
+        throw error;
+      }
+    }
     const currentToken = accessStore.accessToken;
     // Logged out or logged in again during the refresh, so drop its token
     if (currentToken !== token) {
@@ -222,7 +231,6 @@ function createRequestClient(baseURL: string) {
       }
       return currentToken;
     }
-    const newToken = resp.data;
     accessStore.setAccessToken(newToken);
     return newToken;
   }
@@ -346,8 +354,17 @@ function formatToken(token: null | string) {
 async function doRefreshToken() {
   const accessStore = useAccessStore();
   const token = accessStore.accessToken;
-  // Adjust this to your refresh token API
-  const resp = await refreshTokenApi();
+  let newToken = '';
+  try {
+    // Adjust this to your refresh token API
+    const resp = await refreshTokenApi();
+    newToken = resp.data;
+  } catch (error) {
+    // Unless the token changed meanwhile, this is a regular failure
+    if (accessStore.accessToken === token) {
+      throw error;
+    }
+  }
   const currentToken = accessStore.accessToken;
   // Logged out or logged in again during the refresh, so drop its token
   if (currentToken !== token) {
@@ -357,7 +374,6 @@ async function doRefreshToken() {
     }
     return currentToken;
   }
-  const newToken = resp.data;
   accessStore.setAccessToken(newToken);
   return newToken;
 }
