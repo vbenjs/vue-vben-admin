@@ -146,6 +146,31 @@ describe('authenticateRequestInterceptor', () => {
     expect(refreshToken).toHaveBeenCalledTimes(2);
   });
 
+  it('retries after the cooldown when the refresh throws synchronously', async () => {
+    replyWith();
+    const now = vi.spyOn(Date, 'now').mockReturnValue(0);
+    const client = new RequestClient();
+    const doRefreshToken = vi.fn((): Promise<string> => {
+      throw new Error('sync failure');
+    });
+    client.addRequestInterceptor(
+      authenticateRequestInterceptor({
+        client,
+        doRefreshToken,
+        enableRefreshToken: true,
+        formatToken: (token) => token,
+        getToken: () => currentToken,
+        shouldRefreshToken: () => true,
+      }),
+    );
+
+    await client.get('/a');
+    now.mockReturnValue(10_000);
+    await client.get('/b');
+
+    expect(doRefreshToken).toHaveBeenCalledTimes(2);
+  });
+
   it('sends the request with the current token when the check fails', async () => {
     replyWith();
     const { client, makeErrorMessage, refreshToken } = createClient({
@@ -284,6 +309,66 @@ describe('authenticateRequestInterceptor', () => {
     finishReAuthenticate();
     await expect(early).rejects.toThrow('refresh failed');
   });
+
+  it('settles requests that arrive while re-authentication is pending', async () => {
+    replyWith('old');
+    let finishReAuthenticate = () => {};
+    const { client, reAuthenticate, refreshToken } = createClient({
+      // Unlike the templates, this keeps the token until it finishes
+      doReAuthenticate: () =>
+        new Promise((resolve) => {
+          finishReAuthenticate = resolve;
+        }),
+      doRefreshToken: () => Promise.reject(new Error('refresh failed')),
+    });
+
+    const early = client.get('/early');
+    await vi.waitUntil(() => reAuthenticate.mock.calls.length > 0);
+    refreshToken.mockClear();
+
+    await expect(client.get('/late')).rejects.toMatchObject({
+      response: { status: 401 },
+    });
+    expect(refreshToken).not.toHaveBeenCalled();
+    expect(client.isRefreshing).toBe(true);
+
+    finishReAuthenticate();
+    await expect(early).rejects.toThrow('refresh failed');
+    expect(reAuthenticate).toHaveBeenCalledTimes(1);
+    expect(client.isReAuthenticating).toBe(false);
+  });
+
+  it.each([
+    ['proactive', () => sent.length > 0],
+    ['401', (client: RequestClient) => client.isRefreshing],
+  ])(
+    'cancels waiting requests after a logout during a %s refresh',
+    async (_name, isReady) => {
+      replyWith('fresh');
+      currentToken = 'fresh';
+      const { client, makeErrorMessage, reAuthenticate, refreshToken } =
+        createClient({
+          doRefreshToken: () => {
+            currentToken = null;
+            return Promise.reject(new axios.CanceledError('logged out'));
+          },
+        });
+
+      const early = client.get('/early');
+      await vi.waitUntil(() => isReady(client), { interval: 1 });
+      currentToken = 'old';
+      const results = await Promise.allSettled([early, client.get('/late')]);
+
+      expect(
+        results.map((item) => 'reason' in item && axios.isCancel(item.reason)),
+      ).toEqual([true, true]);
+      expect(sent).toEqual(['/early fresh']);
+      expect(refreshToken).toHaveBeenCalledTimes(1);
+      expect(reAuthenticate).not.toHaveBeenCalled();
+      expect(makeErrorMessage).not.toHaveBeenCalled();
+      expect(client.isRefreshing).toBe(false);
+    },
+  );
 
   it('skips the check for retried requests', async () => {
     replyWith('fresh');

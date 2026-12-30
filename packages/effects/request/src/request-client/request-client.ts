@@ -43,6 +43,8 @@ class RequestClient {
   public download: FileDownloader['download'];
 
   public readonly instance: AxiosInstance;
+  // 刷新token失败后，是否正在重新认证（此时队列已清空，不能再加入请求）
+  public isReAuthenticating = false;
   // 是否正在刷新token
   public isRefreshing = false;
   public postSSE: SSE['postSSE'];

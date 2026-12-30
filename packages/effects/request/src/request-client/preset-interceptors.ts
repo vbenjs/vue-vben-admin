@@ -91,7 +91,10 @@ export const authenticateRequestInterceptor = ({
   shouldRefreshToken = isJwtExpiring,
 }: {
   client: RequestClient;
-  /** 刷新 token，内部不能使用注册了该拦截器的 client，否则刷新请求会等待自身完成 */
+  /**
+   * 刷新 token，内部不能使用注册了该拦截器的 client，否则刷新请求会等待自身完成。
+   * 如果刷新期间已登出，应抛出 CanceledError，等待中的请求会被取消，不再发送。
+   */
   doRefreshToken: () => Promise<string>;
   enableRefreshToken: boolean;
   formatToken: (token: string) => null | string;
@@ -118,11 +121,14 @@ export const authenticateRequestInterceptor = ({
     let refreshError: unknown;
     client.isRefreshing = true;
     try {
-      newToken = (await doRefreshToken()) || null;
+      // Deferred, so that a synchronous throw cannot settle this function
+      // before the caller has assigned `pendingRefresh`.
+      newToken = (await Promise.resolve().then(() => doRefreshToken())) || null;
     } catch (error) {
       refreshError = error;
     }
-    if (!newToken) {
+    const isCanceled = axios.isCancel(refreshError);
+    if (!newToken && !isCanceled) {
       console.warn('Early token refresh failed.', refreshError);
     }
     // A new token may count as expiring too (short lifetime, client clock ahead)
@@ -137,8 +143,14 @@ export const authenticateRequestInterceptor = ({
     queue.forEach((callback) =>
       newToken
         ? callback(newToken)
-        : callback(null, new EarlyRefreshError(refreshError)),
+        : callback(
+            null,
+            isCanceled ? refreshError : new EarlyRefreshError(refreshError),
+          ),
     );
+    if (isCanceled) {
+      throw refreshError;
+    }
     return newToken;
   }
 
@@ -156,9 +168,10 @@ export const authenticateRequestInterceptor = ({
 
       let newToken: null | string;
       if (getToken() !== token) {
-        // Must come first: `isRefreshing` stays true during re-authentication,
-        // when the queue has already been flushed.
         newToken = getToken();
+      } else if (client.isReAuthenticating) {
+        // The queue has already been flushed, nothing would release the request
+        return config;
       } else if (pendingRefresh) {
         newToken = await pendingRefresh;
       } else if (client.isRefreshing) {
@@ -167,7 +180,11 @@ export const authenticateRequestInterceptor = ({
             if (refreshedToken) {
               resolve(refreshedToken);
             } else {
-              reject(new TokenRefreshError(refreshError));
+              reject(
+                axios.isCancel(refreshError)
+                  ? refreshError
+                  : new TokenRefreshError(refreshError),
+              );
             }
           });
         });
@@ -197,6 +214,7 @@ export const authenticateResponseInterceptor = ({
 }: {
   client: RequestClient;
   doReAuthenticate: () => Promise<void>;
+  /** 刷新 token。如果刷新期间已登出，应抛出 CanceledError，此时不会再执行 doReAuthenticate */
   doRefreshToken: () => Promise<string>;
   enableRefreshToken: boolean;
   formatToken: (token: string) => null | string;
@@ -212,6 +230,10 @@ export const authenticateResponseInterceptor = ({
       // 如果没有启用或者已经是重试请求了，直接跳转到重新登录
       if (!enableRefreshToken || config.__isRetryRequest) {
         await doReAuthenticate();
+        throw error;
+      }
+      // 刷新已失败且正在重新认证，队列不会再被处理，直接抛出异常
+      if (client.isReAuthenticating) {
         throw error;
       }
       // 如果正在刷新 token，则将请求加入队列，等待刷新完成
@@ -257,11 +279,17 @@ export const authenticateResponseInterceptor = ({
           callback(null, refreshError),
         );
         client.refreshTokenQueue = [];
+        // 刷新期间已登出，无需再次登出
+        if (axios.isCancel(refreshError)) {
+          throw refreshError;
+        }
         console.error('Refresh token failed, please login again.');
+        client.isReAuthenticating = true;
         await doReAuthenticate();
 
         throw refreshError;
       } finally {
+        client.isReAuthenticating = false;
         client.isRefreshing = false;
       }
     },

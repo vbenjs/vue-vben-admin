@@ -202,6 +202,7 @@ import { preferences } from '@vben/preferences';
 import {
   authenticateRequestInterceptor,
   authenticateResponseInterceptor,
+  CanceledError,
   errorMessageResponseInterceptor,
   RequestClient,
 } from '@vben/request';
@@ -243,7 +244,17 @@ function createRequestClient(baseURL: string) {
    */
   async function doRefreshToken() {
     const accessStore = useAccessStore();
+    const token = accessStore.accessToken;
     const resp = await refreshTokenApi();
+    const currentToken = accessStore.accessToken;
+    // 刷新期间已登出或重新登录，不能再写入本次刷新的 token
+    if (currentToken !== token) {
+      if (!currentToken) {
+        // 取消等待中的请求，且不再触发重新认证
+        throw new CanceledError('Logged out during token refresh');
+      }
+      return currentToken;
+    }
     const newToken = resp.data;
     accessStore.setAccessToken(newToken);
     return newToken;
@@ -365,8 +376,18 @@ function formatToken(token: null | string) {
  */
 async function doRefreshToken() {
   const accessStore = useAccessStore();
+  const token = accessStore.accessToken;
   // 这里调整为你的刷新token接口
   const resp = await refreshTokenApi();
+  const currentToken = accessStore.accessToken;
+  // 刷新期间已登出或重新登录，不能再写入本次刷新的 token
+  if (currentToken !== token) {
+    if (!currentToken) {
+      // 取消等待中的请求，且不再触发重新认证
+      throw new CanceledError('Logged out during token refresh');
+    }
+    return currentToken;
+  }
   const newToken = resp.data;
   accessStore.setAccessToken(newToken);
   return newToken;

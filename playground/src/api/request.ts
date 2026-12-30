@@ -9,6 +9,7 @@ import { preferences } from '@vben/preferences';
 import {
   authenticateRequestInterceptor,
   authenticateResponseInterceptor,
+  CanceledError,
   defaultResponseInterceptor,
   errorMessageResponseInterceptor,
   RequestClient,
@@ -66,7 +67,17 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
    */
   async function doRefreshToken() {
     const accessStore = useAccessStore();
+    const token = accessStore.accessToken;
     const resp = await refreshTokenApi();
+    const currentToken = accessStore.accessToken;
+    // 刷新期间已登出或重新登录，不能再写入本次刷新的 token
+    if (currentToken !== token) {
+      if (!currentToken) {
+        // 取消等待中的请求，且不再触发重新认证
+        throw new CanceledError('Logged out during token refresh');
+      }
+      return currentToken;
+    }
     const newToken = resp.data;
     accessStore.setAccessToken(newToken);
     return newToken;
