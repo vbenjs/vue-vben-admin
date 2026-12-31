@@ -18,6 +18,86 @@ import {
   mapTree,
 } from '@vben/utils';
 
+type Router = GenerateMenuAndRoutesOptions['router'];
+type RouteName = NonNullable<RouteRecordRaw['name']>;
+
+interface ManagedAccessibleRoutes {
+  /** 动态覆盖的原有根路由静态子节点（重新生成时先还原） */
+  replacedStaticRootChildren: Map<RouteName, RouteRecordRaw>;
+  /** 动态追加到根路由 children 的路由名称集合 */
+  rootChildNames: Set<RouteName>;
+  /** 动态追加到根路由 children 的路由对象引用集合（兜底无 name 路由） */
+  rootChildren: Set<RouteRecordRaw>;
+  /** 通过 router.addRoute 直接注册的顶级动态路由清理器 */
+  standaloneRemovers: Array<{
+    name?: RouteRecordRaw['name'];
+    remove?: () => void;
+  }>;
+}
+
+const managedAccessibleRoutesMap = new WeakMap<
+  Router,
+  ManagedAccessibleRoutes
+>();
+
+function removeRouteIfPresent(router: Router, name: RouteName) {
+  if (!router.hasRoute || router.hasRoute(name)) {
+    router.removeRoute(name);
+  }
+}
+
+function cleanupManagedRoutes(
+  router: Router,
+  root: ReturnType<Router['getRoutes']>[number] | undefined,
+  previous?: ManagedAccessibleRoutes,
+) {
+  if (!previous) {
+    return;
+  }
+
+  for (const entry of previous.standaloneRemovers) {
+    if (isFunction(entry.remove)) {
+      entry.remove();
+    } else if (entry.name !== undefined) {
+      removeRouteIfPresent(router, entry.name);
+    }
+  }
+
+  if (root?.children) {
+    const nextChildren: RouteRecordRaw[] = [];
+    for (const child of root.children) {
+      if (
+        child.name !== undefined &&
+        previous.replacedStaticRootChildren.has(child.name)
+      ) {
+        const original = previous.replacedStaticRootChildren.get(child.name);
+        if (original) {
+          nextChildren.push(original);
+        }
+        continue;
+      }
+
+      const isManagedDynamic =
+        previous.rootChildren.has(child) ||
+        (child.name !== undefined && previous.rootChildNames.has(child.name));
+
+      if (isManagedDynamic) {
+        if (!root.name && child.name !== undefined) {
+          removeRouteIfPresent(router, child.name);
+        }
+        continue;
+      }
+
+      nextChildren.push(child);
+    }
+    root.children.splice(0, root.children.length, ...nextChildren);
+  } else {
+    for (const name of previous.rootChildNames) {
+      removeRouteIfPresent(router, name);
+    }
+  }
+}
+
 async function generateAccessible(
   mode: AccessModeType,
   options: GenerateMenuAndRoutesOptions,
@@ -31,8 +111,15 @@ async function generateAccessible(
 
   const root = router.getRoutes().find((item) => item.path === '/');
 
-  // 获取已有的路由名称列表
-  const names = root?.children?.map((item) => item.name) ?? [];
+  // 重新生成路由前清理上一次动态注册的路由，避免已移除的菜单路由残留在路由表中
+  cleanupManagedRoutes(router, root, managedAccessibleRoutesMap.get(router));
+
+  const nextManaged: ManagedAccessibleRoutes = {
+    replacedStaticRootChildren: new Map(),
+    rootChildNames: new Set(),
+    rootChildren: new Set(),
+    standaloneRemovers: [],
+  };
 
   // 动态添加到router实例内
   accessibleRoutes.forEach((route) => {
@@ -42,22 +129,39 @@ async function generateAccessible(
       if (route.children && route.children.length > 0) {
         delete route.component;
       }
-      // 根据router name判断，如果路由已经存在，则不再添加
-      if (names?.includes(route.name)) {
-        // 找到已存在的路由索引并更新，不更新会造成切换用户时，一级目录未更新，homePath 在二级目录导致的404问题
-        const index = root.children?.findIndex(
-          (item) => item.name === route.name,
-        );
-        if (index !== undefined && index !== -1 && root.children) {
-          root.children[index] = route;
+      // 根据router name判断，如果路由已经存在，则替换并记录原有静态路由以便后续还原
+      const existingIndex =
+        route.name !== undefined && root.children
+          ? root.children.findIndex((item) => item.name === route.name)
+          : -1;
+      if (existingIndex !== -1 && root.children) {
+        const existingRoute = root.children[existingIndex];
+        if (
+          existingRoute &&
+          route.name !== undefined &&
+          !nextManaged.rootChildNames.has(route.name) &&
+          !nextManaged.replacedStaticRootChildren.has(route.name)
+        ) {
+          nextManaged.replacedStaticRootChildren.set(route.name, existingRoute);
         }
+        root.children[existingIndex] = route;
       } else {
         root.children?.push(route);
+        nextManaged.rootChildren.add(route);
+        if (route.name !== undefined) {
+          nextManaged.rootChildNames.add(route.name);
+        }
       }
     } else {
-      router.addRoute(route);
+      const remove = router.addRoute(route);
+      nextManaged.standaloneRemovers.push({
+        name: route.name,
+        remove: isFunction(remove) ? remove : undefined,
+      });
     }
   });
+
+  managedAccessibleRoutesMap.set(router, nextManaged);
 
   if (root) {
     if (root.name) {
