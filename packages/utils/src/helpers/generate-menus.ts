@@ -60,7 +60,8 @@ function generateMenus(
     }
 
     // 确定最终路径
-    const resultPath = hideChildrenInMenu ? redirect || path : link || path;
+    const redirectPath = typeof redirect === 'string' ? redirect : '';
+    const resultPath = hideChildrenInMenu ? redirectPath || path : link || path;
 
     return {
       activeIcon,

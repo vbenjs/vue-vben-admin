@@ -177,6 +177,119 @@ describe('generateAccessible - redirect normalization', () => {
     );
   });
 
+  it.each([
+    ['自定义的多级 redirect', 'list', '/demos/access/page'],
+    ['指向其他页面的 redirect', 'list', '/home'],
+    ['对象形式的 redirect', 'list', { name: 'First' }],
+    ['首子路由为多段 path', 'access/page', undefined],
+    ['首子路由为空 path', '', undefined],
+    ['首子路由为动态参数', ':id', undefined],
+    ['首子路由为绝对路径', '/demos/list', undefined],
+  ])(
+    '子级 redirect 按 path 累计，不受父级影响：%s',
+    async (_, firstPath, redirect) => {
+      const routes = [
+        {
+          name: 'Demos',
+          path: '/demos',
+          redirect,
+          children: [
+            { name: 'First', path: firstPath, meta: { title: 'first' } },
+            {
+              name: 'Nested',
+              path: 'nested',
+              children: [
+                {
+                  name: 'Menu1',
+                  path: 'menu1',
+                  children: [
+                    { name: 'Leaf', path: 'leaf', meta: { title: 'leaf' } },
+                  ],
+                  meta: { title: 'menu1' },
+                },
+              ],
+              meta: { title: 'nested' },
+            },
+          ],
+          meta: { title: 'demos' },
+        },
+      ] as unknown as RouteRecordRaw[];
+
+      const result = await generate(routes);
+      expect(findByName(result, 'Nested')?.redirect).toBe(
+        '/demos/nested/menu1',
+      );
+      expect(findByName(result, 'Menu1')?.redirect).toBe(
+        '/demos/nested/menu1/leaf',
+      );
+    },
+  );
+
+  it.each(['Profile', undefined])(
+    '路径含动态参数时，基于实际访问的地址重定向（首子路由 name: %s）',
+    async (name) => {
+      const routes = [
+        {
+          name: 'Lang',
+          path: '/:lang',
+          children: [
+            { name: 'LangHome', path: '', meta: { title: 'home' } },
+            {
+              name: 'Settings',
+              path: 'settings',
+              children: [{ name, path: 'profile', meta: { title: 'profile' } }],
+              meta: { title: 'settings' },
+            },
+          ],
+          meta: { title: 'lang' },
+        },
+      ] as unknown as RouteRecordRaw[];
+
+      const result = await generate(routes);
+      const redirect = findByName(result, 'Settings')?.redirect as (
+        to: object,
+      ) => string;
+      expect(redirect({ path: '/en/settings' })).toBe('/en/settings/profile');
+      expect(redirect({ path: '/vi/settings/' })).toBe('/vi/settings/profile');
+    },
+  );
+
+  it.each(['detail/:id', 'list/:page?-edit', 'list/:page?/:id'])(
+    '首子路由含不能省略的动态参数(%s)时不生成 redirect',
+    async (path) => {
+      const routes = [
+        {
+          name: 'Orders',
+          path: '/orders',
+          children: [{ name: 'Order', path, meta: { title: 'order' } }],
+          meta: { title: 'orders' },
+        },
+      ] as unknown as RouteRecordRaw[];
+
+      const result = await generate(routes);
+      expect(findByName(result, 'Orders')?.redirect).toBeUndefined();
+    },
+  );
+
+  it.each([
+    'list/:page?',
+    String.raw`list/:page(\d+)?`,
+    'list/:rest(.*)*',
+    'list/:year?/:month?',
+  ])('首子路由的动态参数可选(%s)时，重定向到不带该参数的地址', async (path) => {
+    const routes = [
+      {
+        name: 'Orders',
+        path: '/orders',
+        children: [{ name: 'List', path, meta: { title: 'list' } }],
+        meta: { title: 'orders' },
+      },
+    ] as unknown as RouteRecordRaw[];
+
+    const result = await generate(routes);
+    expect(findByName(result, 'Orders')?.redirect).toBe('/orders/list');
+  });
+
   it('首子路由为绝对路径(/foo)时不生成 redirect', async () => {
     const routes = [
       {

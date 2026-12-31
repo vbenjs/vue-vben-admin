@@ -127,6 +127,36 @@ describe('generateMenus', () => {
     ]);
   });
 
+  it('uses only a string redirect as the menu path', () => {
+    const [byPath, byName, byFunction] = generateMenus(
+      [
+        {
+          meta: { hideChildrenInMenu: true, title: 'a' },
+          name: 'a',
+          path: '/a',
+          redirect: '/a/list',
+        },
+        {
+          meta: { hideChildrenInMenu: true, title: 'b' },
+          name: 'b',
+          path: '/b',
+          redirect: { name: 'b-list' },
+        },
+        {
+          meta: { hideChildrenInMenu: true, title: 'c' },
+          name: 'c',
+          path: '/c',
+          redirect: () => '/c/list',
+        },
+      ] as RouteRecordRaw[],
+      mockRouter as any,
+    );
+
+    expect(byPath?.path).toBe('/a/list');
+    expect(byName?.path).toBe('/b');
+    expect(byFunction?.path).toBe('/c');
+  });
+
   it('processes routes with redirects correctly', async () => {
     const mockRoutesWithRedirect = [
       {
