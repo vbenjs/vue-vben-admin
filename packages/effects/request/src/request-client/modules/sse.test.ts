@@ -1,5 +1,7 @@
 import type { RequestClient } from '../request-client';
 
+import { runInNewContext } from 'node:vm';
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SSE } from './sse';
@@ -114,6 +116,7 @@ describe('sSE', () => {
     ['URLSearchParams', new URLSearchParams({ q: '1' })],
     ['Blob', new Blob(['x'])],
     ['ArrayBuffer', new ArrayBuffer(1)],
+    ['cross-realm ArrayBuffer', runInNewContext('new ArrayBuffer(1)')],
     ['Uint8Array', new Uint8Array(1)],
     ['ReadableStream', new ReadableStream()],
   ])('passes a %s body to fetch untouched', async (_, data) => {
