@@ -3,6 +3,8 @@ import type { AxiosRequestHeaders, InternalAxiosRequestConfig } from 'axios';
 import type { RequestClient } from '../request-client';
 import type { SseRequestOptions } from '../types';
 
+import { toFormData } from 'axios';
+
 /**
  * SSE模块
  */
@@ -68,17 +70,20 @@ class SSE {
     }
 
     let bodyInit = requestOptions?.body ?? data;
-    const ct = (merged.get('content-type') || '').toLowerCase();
-    if (
-      bodyInit &&
-      typeof bodyInit === 'object' &&
-      !ArrayBuffer.isView(bodyInit) &&
-      !(bodyInit instanceof ArrayBuffer) &&
-      !(bodyInit instanceof Blob) &&
-      !(bodyInit instanceof FormData) &&
-      ct.includes('application/json')
-    ) {
-      bodyInit = JSON.stringify(bodyInit);
+    if (isSerializablePayload(bodyInit)) {
+      // fetch 不会序列化对象，直接传入会变成 "[object Object]"；与 axios 一致：
+      // 声明为表单编码时按表单编码，其余按 JSON 发送
+      if (!merged.has('content-type')) {
+        merged.set('content-type', 'application/json;charset=utf-8');
+      }
+      const contentType = merged.get('content-type')?.toLowerCase() ?? '';
+      if (contentType.includes('application/x-www-form-urlencoded')) {
+        const params = new URLSearchParams();
+        toFormData(bodyInit, params);
+        bodyInit = params.toString();
+      } else {
+        bodyInit = JSON.stringify(bodyInit);
+      }
     }
     const requestInit: RequestInit = {
       ...requestOptions,
@@ -117,6 +122,31 @@ class SSE {
       reader.releaseLock?.();
     }
   }
+}
+
+const NATIVE_BODY_TYPES = [
+  'ArrayBuffer',
+  'Blob',
+  'File',
+  'FormData',
+  'ReadableStream',
+  'URLSearchParams',
+];
+
+/**
+ * 需要序列化的对象或数组；fetch 原生支持的 body 类型必须原样传递
+ */
+function isSerializablePayload(body: unknown): body is object {
+  if (typeof body !== 'object' || body === null || ArrayBuffer.isView(body)) {
+    return false;
+  }
+  // happy-dom 等环境中的 Blob 和 FormData 没有类型标签
+  if (body instanceof Blob || body instanceof FormData) {
+    return false;
+  }
+  // 类型标签不受 realm 影响，来自 iframe 的 ArrayBuffer、File 等也能识别
+  const type = Object.prototype.toString.call(body).slice(8, -1);
+  return !NATIVE_BODY_TYPES.includes(type);
 }
 
 function safeJoinUrl(baseUrl: string | undefined, url: string): string {

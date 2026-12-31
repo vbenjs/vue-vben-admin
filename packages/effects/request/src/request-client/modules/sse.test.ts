@@ -1,5 +1,7 @@
 import type { RequestClient } from '../request-client';
 
+import { runInNewContext } from 'node:vm';
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SSE } from './sse';
@@ -69,6 +71,67 @@ describe('sSE', () => {
         method: 'POST',
       },
     );
+  });
+
+  it.each([
+    ['an object', { message: 'hi' }, '{"message":"hi"}'],
+    ['an array', [1, 2], '[1,2]'],
+    ['a Date', new Date(0), '"1970-01-01T00:00:00.000Z"'],
+  ])('sends %s as JSON by default', async (_, data, expected) => {
+    const fetchMock = createFetchMock([]);
+    vi.stubGlobal('fetch', fetchMock);
+
+    await sse.postSSE('/chat', data);
+
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(init.body).toBe(expected);
+    expect(init.headers.get('content-type')).toBe(
+      'application/json;charset=utf-8',
+    );
+  });
+
+  it.each([
+    [
+      'application/vnd.api+json',
+      '{"ids":[1,2],"name":"a b","rows":[{"id":1},{"id":2}]}',
+    ],
+    [
+      'application/x-www-form-urlencoded;charset=utf-8',
+      'ids%5B%5D=1&ids%5B%5D=2&name=a+b&rows%5B0%5D%5Bid%5D=1&rows%5B1%5D%5Bid%5D=2',
+    ],
+  ])('serializes an object for content type %s', async (type, expected) => {
+    const fetchMock = createFetchMock([]);
+    vi.stubGlobal('fetch', fetchMock);
+
+    await sse.postSSE(
+      '/chat',
+      { ids: [1, 2], name: 'a b', rows: [{ id: 1 }, { id: 2 }] },
+      { headers: { 'Content-Type': type } },
+    );
+
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(init.body).toBe(expected);
+    expect(init.headers.get('content-type')).toBe(type);
+  });
+
+  it.each([
+    ['string', 'plain text'],
+    ['FormData', new FormData()],
+    ['URLSearchParams', new URLSearchParams({ q: '1' })],
+    ['Blob', new Blob(['x'])],
+    ['ArrayBuffer', new ArrayBuffer(1)],
+    ['cross-realm ArrayBuffer', runInNewContext('new ArrayBuffer(1)')],
+    ['Uint8Array', new Uint8Array(1)],
+    ['ReadableStream', new ReadableStream()],
+  ])('passes a %s body to fetch untouched', async (_, data) => {
+    const fetchMock = createFetchMock([]);
+    vi.stubGlobal('fetch', fetchMock);
+
+    await sse.postSSE('/chat', data);
+
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(init.body).toBe(data);
+    expect(init.headers.has('content-type')).toBe(false);
   });
 
   it('should throw error if fetch response not ok', async () => {
