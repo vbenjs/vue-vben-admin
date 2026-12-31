@@ -1,7 +1,7 @@
-import type { RequestClient } from '../request-client';
-
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { authenticateRequestInterceptor } from '../preset-interceptors';
+import { RequestClient } from '../request-client';
 import { SSE } from './sse';
 
 // 模拟 TextDecoder
@@ -239,6 +239,42 @@ describe('sSE', () => {
     const headers = init?.headers as Headers;
     expect(headers?.get('x-test')).toBe('intercepted');
     expect(headers?.get('accept')).toBe('text/event-stream');
+  });
+
+  it('refreshes an expiring JWT once with the default check', async () => {
+    const createJwt = (lifetime: number) =>
+      `header.${btoa(JSON.stringify({ exp: Date.now() / 1000 + lifetime }))}.signature`;
+    const newToken = createJwt(3600);
+    let token = createJwt(30);
+    const doRefreshToken = vi.fn(async () => {
+      token = newToken;
+      return token;
+    });
+    const requestClient = new RequestClient({ baseURL: 'http://localhost' });
+    requestClient.addRequestInterceptor({
+      fulfilled: (config) => {
+        config.headers.Authorization = `Bearer ${token}`;
+        return config;
+      },
+    });
+    requestClient.addRequestInterceptor(
+      authenticateRequestInterceptor({
+        client: requestClient,
+        doRefreshToken,
+        enableRefreshToken: true,
+        formatToken: (value) => `Bearer ${value}`,
+        getToken: () => token,
+      }),
+    );
+    const fetchMock = createFetchMock(['data']);
+    vi.stubGlobal('fetch', fetchMock);
+
+    await requestClient.requestSSE('/sse');
+    await requestClient.requestSSE('/sse');
+
+    expect(doRefreshToken).toHaveBeenCalledTimes(1);
+    const headers = fetchMock.mock.calls[0]?.[1].headers as Headers;
+    expect(headers.get('authorization')).toBe(`Bearer ${newToken}`);
   });
 
   it('should throw error when no reader', async () => {

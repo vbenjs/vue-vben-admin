@@ -7,7 +7,9 @@ import { useAppConfig } from '@vben/hooks';
 import { i18n } from '@vben/locales';
 import { preferences } from '@vben/preferences';
 import {
+  authenticateRequestInterceptor,
   authenticateResponseInterceptor,
+  CanceledError,
   defaultResponseInterceptor,
   errorMessageResponseInterceptor,
   RequestClient,
@@ -51,8 +53,26 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
    */
   async function doRefreshToken() {
     const accessStore = useAccessStore();
-    const resp = await refreshTokenApi();
-    const newToken = resp.data;
+    const token = accessStore.accessToken;
+    let newToken = '';
+    try {
+      const resp = await refreshTokenApi();
+      newToken = resp.data;
+    } catch (error) {
+      // token 未变化才是真正的刷新失败，否则按下面的登出或重新登录处理
+      if (accessStore.accessToken === token) {
+        throw error;
+      }
+    }
+    const currentToken = accessStore.accessToken;
+    // 刷新期间已登出或重新登录，不能再写入本次刷新的 token
+    if (currentToken !== token) {
+      if (!currentToken) {
+        // 取消等待中的请求，且不再触发重新认证
+        throw new CanceledError('Logged out during token refresh');
+      }
+      return currentToken;
+    }
     accessStore.setAccessToken(newToken);
     return newToken;
   }
@@ -72,6 +92,17 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       return config;
     },
   });
+
+  // token即将过期时，在请求发送前刷新
+  client.addRequestInterceptor(
+    authenticateRequestInterceptor({
+      client,
+      doRefreshToken,
+      enableRefreshToken: preferences.app.enableRefreshToken,
+      formatToken,
+      getToken: () => useAccessStore().accessToken,
+    }),
+  );
 
   // 处理返回的响应数据格式
   client.addResponseInterceptor(
