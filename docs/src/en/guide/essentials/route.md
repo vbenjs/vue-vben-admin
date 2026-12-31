@@ -577,7 +577,7 @@ Used to configure the external link jump path, which will open in a new window.
 - Type: `number`
 - Default: `-1`
 
-Used to configure the maximum number of open tabs. When set, the earliest opened tab will be automatically closed when opening a new tab (only effective when opening tabs with the same name).
+Used to configure the maximum number of open tabs. When set, the earliest opened tab will be automatically closed when opening a new tab (only effective when opening tabs with the same name). Pinned tabs are not closed automatically.
 
 ### menuVisibleWithForbidden
 
