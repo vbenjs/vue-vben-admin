@@ -1,7 +1,7 @@
 import type { MenuRecordRaw } from '@vben/types';
 
 import { computed, onBeforeMount, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import { preferences, usePreferences } from '@vben/preferences';
 import { useAccessStore } from '@vben/stores';
@@ -13,6 +13,7 @@ function useMixedMenu() {
   const { navigation, willOpenedByWindow } = useNavigation();
   const accessStore = useAccessStore();
   const route = useRoute();
+  const router = useRouter();
   const splitSideMenus = ref<MenuRecordRaw[]>([]);
   const rootMenuPath = ref<string>('');
   const mixedRootMenuPath = ref<string>('');
@@ -98,6 +99,25 @@ function useMixedMenu() {
   });
 
   /**
+   * 从声明 hideSidebar 的页面恢复侧边栏时的导航目标：
+   * defaultSubMap 记住的子页面若自身也声明了 hideSidebar，导航过去侧边栏
+   * 依旧隐藏（路由 meta 是静态的，落地不会改变），此时退回顶级菜单自身的路径。
+   * @param key 顶级菜单路径
+   * @returns 能恢复侧边栏的导航目标
+   */
+  const resolveSidebarRestoringTarget = (key: string): string => {
+    const remembered = defaultSubMap.get(key);
+    if (
+      remembered &&
+      remembered !== key &&
+      !router.resolve(remembered).meta?.hideSidebar
+    ) {
+      return remembered;
+    }
+    return key;
+  };
+
+  /**
    * 菜单点击事件处理
    * @param key 菜单路径
    * @param mode 菜单模式
@@ -115,8 +135,11 @@ function useMixedMenu() {
       splitSideMenus.value = _splitSideMenus;
     }
 
-    if (_splitSideMenus.length === 0) {
-      void navigation(key);
+    // 当前路由声明了 hideSidebar 时，侧边栏的可见性取决于路由跳转：
+    // 点击顶级菜单若只切换 splitSideMenus（autoActivateChild 为 false），
+    // 路由不变，侧边栏就永远无法恢复，因此这里必须导航。
+    if (_splitSideMenus.length === 0 || hideSidebar.value) {
+      void navigation(resolveSidebarRestoringTarget(key));
     } else if (rootMenu && preferences.sidebar.autoActivateChild) {
       void navigation(
         defaultSubMap.has(rootMenu.path)
