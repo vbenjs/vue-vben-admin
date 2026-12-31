@@ -3,7 +3,7 @@ import type { AxiosRequestHeaders, InternalAxiosRequestConfig } from 'axios';
 import type { RequestClient } from '../request-client';
 import type { SseRequestOptions } from '../types';
 
-import qs from 'qs';
+import { toFormData } from 'axios';
 
 /**
  * SSE模块
@@ -77,9 +77,13 @@ class SSE {
         merged.set('content-type', 'application/json;charset=utf-8');
       }
       const contentType = merged.get('content-type')?.toLowerCase() ?? '';
-      bodyInit = contentType.includes('application/x-www-form-urlencoded')
-        ? qs.stringify(bodyInit, { arrayFormat: 'brackets' })
-        : JSON.stringify(bodyInit);
+      if (contentType.includes('application/x-www-form-urlencoded')) {
+        const params = new URLSearchParams();
+        toFormData(bodyInit, params);
+        bodyInit = params.toString();
+      } else {
+        bodyInit = JSON.stringify(bodyInit);
+      }
     }
     const requestInit: RequestInit = {
       ...requestOptions,

@@ -91,10 +91,13 @@ describe('sSE', () => {
   });
 
   it.each([
-    ['application/vnd.api+json', '{"ids":[1,2],"name":"a b"}'],
+    [
+      'application/vnd.api+json',
+      '{"ids":[1,2],"name":"a b","rows":[{"id":1},{"id":2}]}',
+    ],
     [
       'application/x-www-form-urlencoded;charset=utf-8',
-      'ids%5B%5D=1&ids%5B%5D=2&name=a%20b',
+      'ids%5B%5D=1&ids%5B%5D=2&name=a+b&rows%5B0%5D%5Bid%5D=1&rows%5B1%5D%5Bid%5D=2',
     ],
   ])('serializes an object for content type %s', async (type, expected) => {
     const fetchMock = createFetchMock([]);
@@ -102,7 +105,7 @@ describe('sSE', () => {
 
     await sse.postSSE(
       '/chat',
-      { ids: [1, 2], name: 'a b' },
+      { ids: [1, 2], name: 'a b', rows: [{ id: 1 }, { id: 2 }] },
       { headers: { 'Content-Type': type } },
     );
 
