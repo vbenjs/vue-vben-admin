@@ -5,12 +5,32 @@ import { useSimpleLocale } from '@vben-core/composables';
 import { VbenExpandableArrow } from '@vben-core/shadcn-ui';
 import { cn, isFunction, triggerWindowResize } from '@vben-core/shared/utils';
 
+import { hasQueryContent } from '../advanced-mode';
 import { COMPONENT_MAP } from '../config';
+import { getValueByFieldName } from '../field-name';
 import { injectFormProps } from '../use-form-context';
 
 const { $t } = useSimpleLocale();
 
 const [rootProps, form] = injectFormProps();
+
+const values = form.useValues();
+const conditionCount = computed(() => {
+  const { advancedMode, formApi } = unref(rootProps);
+  if (
+    typeof advancedMode === 'object' &&
+    advancedMode.showConditionCount === false
+  ) {
+    return 0;
+  }
+  return (
+    formApi
+      ?.getAdvancedLayout()
+      ?.extra.filter(({ fieldName }) =>
+        hasQueryContent(getValueByFieldName(values.value, fieldName)),
+      ).length ?? 0
+  );
+});
 
 const collapsed = defineModel({ default: false });
 
@@ -51,7 +71,7 @@ async function handleReset(e: Event) {
   if (isFunction(props.handleReset)) {
     await props.handleReset?.(values);
   } else {
-    form.reset();
+    await (props.formApi ? props.formApi.reset() : form.reset());
   }
 }
 
@@ -170,6 +190,12 @@ defineExpose({
       v-model:model-value="collapsed"
     >
       <span>{{ collapsed ? $t('common.expand') : $t('common.collapse') }}</span>
+      <span
+        v-if="conditionCount"
+        class="pointer-events-none order-last ms-1 flex h-5 min-w-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary px-1 text-xs leading-none text-primary-foreground"
+      >
+        {{ conditionCount }}
+      </span>
     </VbenExpandableArrow>
 
     <!-- 展开按钮后 -->

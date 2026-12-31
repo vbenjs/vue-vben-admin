@@ -411,6 +411,11 @@ type FormItemDependenciesConditionWithProps<TValues extends FormValues> = (
 
 interface FormItemDependenciesBase {
   /**
+   * 允许该依赖字段在高级条件选择器中作为独立候选条件。
+   * @default false
+   */
+  advancedSelectable?: boolean;
+  /**
    * 触发字段
    */
   triggerFields: string[];
@@ -832,6 +837,15 @@ export interface FormFieldProps<
   componentProps?: ComponentProps<TValues>;
 }
 
+export interface AdvancedModeOptions {
+  /** 可展开区域之前显示的字段，默认为前两个字段。 */
+  defaultFields?: number | string[];
+  /** 传入配置对象时，默认为 true。 */
+  enabled?: boolean;
+  /** 是否显示已填写的额外条件数量，默认为 true。 */
+  showConditionCount?: boolean;
+}
+
 export interface FormRenderProps<
   T extends BaseFormComponentType = BaseFormComponentType,
   P extends Record<string, any> = Record<string, never>,
@@ -852,6 +866,11 @@ export interface FormRenderProps<
    * @default 1
    */
   collapsedRows?: number;
+  /**
+   * 是否启用搜索表单的条件选择功能。
+   * @default false
+   */
+  advancedMode?: AdvancedModeOptions | boolean;
   /**
    * 是否触发resize事件
    * @default false

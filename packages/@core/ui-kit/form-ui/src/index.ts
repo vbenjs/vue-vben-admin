@@ -4,6 +4,7 @@ export { FormCodecError } from './form-codec';
 export type { FormCodecPhase } from './form-codec';
 
 export type {
+  AdvancedModeOptions,
   BaseFormComponentType,
   ExtendedFormApi,
   FormActions,

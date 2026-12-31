@@ -10,7 +10,7 @@ import type {
 
 import type { SetupContext } from 'vue';
 
-import type { VbenFormProps } from '@vben-core/form-ui';
+import type { FormValues, VbenFormProps } from '@vben-core/form-ui';
 
 import type { ExtendedVxeGridApi, VxeGridProps } from './types';
 
@@ -132,13 +132,13 @@ const [Form, formApi] = useTableForm({
     formApi.setLatestSubmissionValues(toRaw(formValues));
     props.api.reload(formValues);
   },
-  handleReset: async () => {
-    const prevValues = await formApi.getValues();
+  handleReset: async (prevValues: FormValues) => {
     await formApi.reset();
     const formValues = await formApi.getValues();
     formApi.setLatestSubmissionValues(formValues);
-    // 如果值发生了变化，submitOnChange会触发刷新。所以只在submitOnChange为false或者值没有发生变化时，手动刷新
-    if (isEqual(prevValues, formValues) || !formOptions.value?.submitOnChange) {
+    // 参数未变时直接刷新，取消待执行的自动提交以免重复查询。
+    if (!formOptions.value?.submitOnChange || isEqual(prevValues, formValues)) {
+      formApi.cancelAutoSubmit();
       props.api.reload(formValues);
     }
   },

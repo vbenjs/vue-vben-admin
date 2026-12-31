@@ -1,6 +1,10 @@
 import type { App } from 'vue';
 
+import type { ExtendedFormApi, VbenFormProps } from '@vben-core/form-ui';
+
 import { createApp, defineComponent, h, nextTick, ref } from 'vue';
+
+import { z } from '@vben-core/form-ui';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -29,10 +33,10 @@ vi.mock('@vben/hooks', async () => {
   mockRefs.gridOptions = gridOptions;
 
   return {
-    usePriorityValues: () => ({
+    usePriorityValues: (props: { formOptions?: VbenFormProps }) => ({
       class: ref(undefined),
       formClass: ref(undefined),
-      formOptions: ref(undefined),
+      formOptions: ref(props.formOptions),
       gridClass: ref(undefined),
       gridEvents: ref(undefined),
       gridOptions,
@@ -64,16 +68,6 @@ vi.mock('@vben/icons', async () => {
 
 vi.mock('@vben/locales', () => ({ $t: (key: string) => key }));
 
-vi.mock('@vben-core/shadcn-ui', async () => {
-  const { defineComponent, h } = await import('vue');
-  const Stub = defineComponent(
-    (_, { slots }) =>
-      () =>
-        h('div', slots.default?.()),
-  );
-  return { VbenHelpTooltip: Stub, VbenLoading: Stub };
-});
-
 vi.mock('vxe-pc-ui', async () => {
   const { defineComponent, h } = await import('vue');
   return { VxeButton: defineComponent(() => () => h('button')) };
@@ -91,6 +85,7 @@ vi.mock('vxe-table', async () => {
           observedToolbarConfigs.push(attrs.toolbarConfig);
           observedData.push(attrs.data);
           return h('div', [
+            slots.form?.({}),
             slots['toolbar-actions']?.({}),
             slots['toolbar-tools']?.({}),
           ]);
@@ -109,21 +104,8 @@ vi.mock('../extends', async (importOriginal) => ({
 }));
 
 vi.mock('../init', async () => {
-  const { defineComponent, h } = await import('vue');
-  return {
-    useTableForm: () => [
-      defineComponent(() => () => h('form')),
-      {
-        getLatestSubmissionValues: vi.fn(),
-        getState: vi.fn(() => ({ compact: true })),
-        getValues: vi.fn(async () => ({})),
-        reset: vi.fn(),
-        setLatestSubmissionValues: vi.fn(),
-        setState: vi.fn(),
-        unmount: vi.fn(),
-      },
-    ],
-  };
+  const { useVbenForm } = await import('@vben-core/form-ui');
+  return { useTableForm: useVbenForm };
 });
 
 vi.mock('../viewed-row', () => ({
@@ -366,3 +348,78 @@ describe('vben vxe grid reactivity', () => {
     }
   });
 });
+
+describe.each([0, 300])(
+  'search form reset with %d ms debounce',
+  (changeDebouncedTime) => {
+    it.each([
+      { defaultValue: '', unchanged: true, submitOnChange: true, reloads: 1 },
+      { defaultValue: '', unchanged: false, submitOnChange: true, reloads: 0 },
+      { defaultValue: '', unchanged: false, submitOnChange: false, reloads: 1 },
+      {
+        defaultValue: 'default',
+        unchanged: true,
+        submitOnChange: true,
+        reloads: 1,
+      },
+      {
+        defaultValue: 'default',
+        unchanged: false,
+        submitOnChange: true,
+        reloads: 1,
+      },
+    ])(
+      'resets to "$defaultValue" (unchanged=$unchanged, submitOnChange=$submitOnChange) with $reloads reloads',
+      async ({ defaultValue, unchanged, submitOnChange, reloads }) => {
+        const api = createGridApi();
+        const formOptions: VbenFormProps = {
+          changeDebouncedTime,
+          resetButtonOptions: { content: 'Reset search' },
+          schema: [
+            {
+              component: 'VbenInput',
+              defaultValue,
+              fieldName: 'keyword',
+              rules: z.string().min(1),
+            },
+          ],
+          submitOnChange,
+        };
+        const host = document.createElement('div');
+        document.body.append(host);
+        const app = createApp(() =>
+          h(VbenVxeGrid, { api, formOptions } as any),
+        );
+        try {
+          app.mount(host);
+          await flushGridInit();
+          const form = api.mount.mock.calls[0]?.[1] as ExtendedFormApi;
+          vi.useFakeTimers();
+          await form.setFieldValue('keyword', 'valid');
+          await vi.advanceTimersByTimeAsync(400);
+          expect(api.reload.mock.calls).toEqual(
+            submitOnChange ? [[{ keyword: 'valid' }]] : [],
+          );
+          api.reload.mockClear();
+          if (unchanged) await form.setFieldValue('keyword', defaultValue);
+          const reset = [...host.querySelectorAll('button')].find(
+            (button) => button.textContent?.trim() === 'Reset search',
+          );
+          if (!reset) throw new Error('Reset button is missing');
+          reset.click();
+          await vi.advanceTimersByTimeAsync(400);
+          expect(form.getLatestSubmissionValues()).toEqual({
+            keyword: defaultValue,
+          });
+          expect(api.reload.mock.calls).toEqual(
+            reloads ? [[{ keyword: defaultValue }]] : [],
+          );
+        } finally {
+          app.unmount();
+          host.remove();
+          vi.useRealTimers();
+        }
+      },
+    );
+  },
+);

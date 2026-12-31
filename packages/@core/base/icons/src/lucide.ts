@@ -23,6 +23,7 @@ export {
   CircleAlert,
   CircleCheckBig,
   CircleHelp,
+  CircleMinus,
   CircleX,
   Copy,
   CornerDownLeft,

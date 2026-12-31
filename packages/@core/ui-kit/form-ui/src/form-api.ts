@@ -15,19 +15,22 @@ import type {
   VbenFormProps,
 } from './types';
 
-import { isRef, toRaw } from 'vue';
+import { isRef, nextTick, toRaw } from 'vue';
 
 import { Store } from '@vben-core/shared/store';
 import {
   bindMethods,
   cloneDeep,
+  isEqual,
   isFunction,
   mergeWithArrayOverride,
   StateHandler,
 } from '@vben-core/shared/utils';
 
+import { isChildField, useAdvancedMode } from './advanced-mode';
+import { DEFAULT_FORM_COMMON_CONFIG } from './config';
 import { warnDeprecatedOnce } from './deprecation';
-import { resolveFieldNamePath } from './field-name';
+import { resolveFieldNamePath, setValueByFieldName } from './field-name';
 import { decodeFormValues, encodeFormValues } from './form-codec';
 import {
   getFormFieldSchemas,
@@ -129,6 +132,10 @@ export class FormApi<
 
   public store: Store<FormApiProps<TFormValues, T, P, TSubmitValues>>;
 
+  private readonly advanced = useAdvancedMode();
+
+  private autoSubmitTimer?: ReturnType<typeof setTimeout>;
+
   /**
    * 组件实例映射
    */
@@ -164,6 +171,13 @@ export class FormApi<
     this.state = this.store.state;
     this.stateHandler = new StateHandler();
     bindMethods(this);
+    this.advanced.sync(this.state.schema ?? [], this.state.advancedMode);
+  }
+
+  /** @internal 取消尚未执行的自动提交。 */
+  cancelAutoSubmit() {
+    clearTimeout(this.autoSubmitTimer);
+    this.autoSubmitTimer = undefined;
   }
 
   async clearValidation(
@@ -185,18 +199,33 @@ export class FormApi<
   ): TResult;
   formatValues(rawValues: Readonly<FormValues>): FormValues {
     this.warnLegacyValueTransforms();
+    const { values, schema, fieldMappingTime } =
+      this.advanced.prepareSubmitValues(
+        toRaw(rawValues),
+        this.state?.schema ?? [],
+        this.state?.fieldMappingTime,
+      );
     if (this.state?.codec) {
       return encodeFormValues(
         this.state.codec,
-        cloneDeep(toRaw(rawValues)) as Readonly<TFormValues>,
+        cloneDeep(values) as Readonly<TFormValues>,
       );
     }
     return formatFormValues(
-      toRaw(rawValues),
-      this.state?.schema ?? [],
-      this.state?.fieldMappingTime,
+      values,
+      schema,
+      fieldMappingTime,
       this.state?.arrayToStringFields,
     );
+  }
+
+  getAdvancedFields() {
+    return [...this.advanced.fields.value];
+  }
+
+  /** @internal 供渲染层与操作区共享条件分区。 */
+  getAdvancedLayout() {
+    return this.advanced.layout.value;
   }
 
   /**
@@ -298,6 +327,10 @@ export class FormApi<
     };
   }
 
+  isAdvancedModeEnabled() {
+    return !!this.advanced.layout.value;
+  }
+
   async isFieldValid(fieldName: FormFieldName<TFormValues>) {
     const form = await this.getForm();
     return form.isFieldValid(fieldName);
@@ -391,6 +424,7 @@ export class FormApi<
    */
   async reset(state?: FormResetState<TFormValues>, opts?: FormResetOptions) {
     const form = await this.getForm();
+    this.advanced.reset(state?.values);
     return form.reset(state, opts);
   }
 
@@ -413,6 +447,16 @@ export class FormApi<
       '[Vben Form] `formApi.resetValidate()` is deprecated. Use `formApi.clearValidation()` instead.',
     );
     return this.clearValidation();
+  }
+
+  /** @internal 字段值和已选条件共用同一个防抖任务。 */
+  scheduleAutoSubmit() {
+    this.cancelAutoSubmit();
+    // 即使延迟为 0，也让条件激活、nextTick 挂载和赋值合并为一次提交。
+    this.autoSubmitTimer = setTimeout(() => {
+      this.autoSubmitTimer = undefined;
+      if (this.state?.submitOnChange) void this.validateAndSubmit();
+    }, this.state?.changeDebouncedTime ?? 300);
   }
 
   /**
@@ -449,8 +493,31 @@ export class FormApi<
     }
   }
 
+  /** 设置高级模式的已选字段列表 */
+  setAdvancedFields(fields: string[]) {
+    const removed = this.advanced.select(fields);
+    const { emptyStateValue = DEFAULT_FORM_COMMON_CONFIG.emptyStateValue } =
+      this.state?.commonConfig ?? {};
+    for (const field of removed) {
+      const { fieldName } = field;
+      // 未填写的嵌套字段无需写回空值，否则会创建本不存在的父对象。
+      if (this.form.getFieldValue?.(fieldName) !== undefined) {
+        const value = Object.hasOwn(field, 'emptyStateValue')
+          ? field.emptyStateValue
+          : emptyStateValue;
+        void this.form.setFieldValue(
+          fieldName,
+          value as FormFieldValue<TFormValues, string>,
+          false,
+        );
+      }
+      this.clearAdvancedValidation(fieldName);
+    }
+  }
+
   async setFieldError(fieldName: FormFieldName<TFormValues>, error?: string) {
     const form = await this.getForm();
+    if (error && this.advanced.isExcluded(fieldName)) return;
     form.setFieldError(fieldName, error);
   }
 
@@ -460,6 +527,11 @@ export class FormApi<
     shouldValidate?: boolean,
   ) {
     const form = await this.getForm();
+    if (value !== undefined && this.isAdvancedModeEnabled()) {
+      const patch: FormValues = {};
+      setValueByFieldName(patch, field, value);
+      if (this.advanced.activate(patch)) await nextTick();
+    }
     await form.setFieldValue(field, value, shouldValidate);
   }
 
@@ -516,6 +588,7 @@ export class FormApi<
     shouldValidate: boolean = false,
   ) {
     const form = await this.getForm();
+    if (this.advanced.activate(fields)) await nextTick();
     if (!filterFields) {
       // FormValuePatch 允许嵌套属性省略，宽于 FormActions.setValues 的
       // Partial<TFormValues>；运行时按浅合并接受任意形状，断言仅为
@@ -590,12 +663,14 @@ export class FormApi<
   }
 
   unmount() {
+    this.cancelAutoSubmit();
     void this.form?.reset?.();
     // this.state = null;
     this.componentRefMap = new Map();
     this.latestSubmissionValues = null;
     this.isMounted = false;
     this.stateHandler.reset();
+    this.advanced.reset();
   }
 
   updateSchema(schema: Partial<FormApiFieldSchema<TFormValues, T, P>>[]) {
@@ -620,6 +695,8 @@ export class FormApi<
   async validate() {
     const form = await this.getForm();
 
+    // 等待表单字段变化同步完成，确保所有字段都已渲染并可验证。
+    if (this.isAdvancedModeEnabled()) await nextTick();
     const validateResult = await form.validate();
 
     if (
@@ -659,6 +736,16 @@ export class FormApi<
     return validateResult;
   }
 
+  private clearAdvancedValidation(field: string) {
+    const fields = [
+      field,
+      ...Object.keys(this.form.errors ?? {}).filter((name) =>
+        isChildField(field, name),
+      ),
+    ];
+    this.form.clearValidation?.(fields);
+  }
+
   private async getForm() {
     if (!this.isMounted) {
       // 等待form挂载
@@ -678,22 +765,37 @@ export class FormApi<
   }
 
   private updateState() {
-    const currentSchema = getFormFieldSchemas(this.state?.schema ?? []);
-    const prevSchema = getFormFieldSchemas(this.prevState?.schema ?? []);
-    // 进行了删除schema操作
-    if (currentSchema.length < prevSchema.length) {
-      const currentFields = new Set(
-        currentSchema.map((item) => item.fieldName),
+    const { schema = [], advancedMode } = this.state ?? {};
+    if (
+      schema === this.prevState?.schema &&
+      isEqual(advancedMode, this.prevState.advancedMode)
+    ) {
+      return;
+    }
+
+    this.advanced.sync(schema, advancedMode);
+    const advanced = this.isAdvancedModeEnabled();
+    if (advanced) {
+      const inactiveErrors = Object.keys(this.form.errors ?? {}).filter(
+        (name) => this.advanced.isExcluded(name),
       );
-      const deletedSchema = prevSchema.filter(
-        (item) => !currentFields.has(item.fieldName),
+      if (inactiveErrors.length > 0)
+        this.form.clearValidation?.(inactiveErrors);
+    }
+
+    const current = getFormFieldSchemas(schema);
+    const previous = getFormFieldSchemas(this.prevState?.schema ?? []);
+    if (!advanced && current.length >= previous.length) return;
+
+    // 高级模式允许整组替换候选字段，数量不变也可能删除字段。
+    const names = new Set(current.map((item) => item.fieldName));
+    for (const { fieldName } of previous) {
+      if (names.has(fieldName)) continue;
+      if (advanced) this.clearAdvancedValidation(fieldName);
+      void this.form.setFieldValue?.(
+        fieldName,
+        undefined as FormFieldValue<TFormValues, string>,
       );
-      for (const schema of deletedSchema) {
-        void this.form?.setFieldValue?.(
-          schema.fieldName,
-          undefined as FormFieldValue<TFormValues, string>,
-        );
-      }
     }
   }
 
