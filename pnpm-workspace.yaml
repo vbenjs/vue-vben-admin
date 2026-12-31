@@ -39,7 +39,7 @@ overrides:
 
 catalog:
   '@ast-grep/napi': ^0.51.4
-  '@changesets/changelog-github': ^1.0.1
+  '@changesets/changelog-github': ^2.0.1
   '@changesets/cli': ^3.2.0
   '@changesets/git': ^4.0.2
   '@clack/prompts': ^1.9.0
