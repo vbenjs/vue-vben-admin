@@ -120,17 +120,29 @@ class SSE {
   }
 }
 
+const NATIVE_BODY_TYPES = [
+  'ArrayBuffer',
+  'Blob',
+  'File',
+  'FormData',
+  'ReadableStream',
+  'URLSearchParams',
+];
+
 /**
- * 只有对象和数组需要序列化；fetch 原生支持的 body 类型必须原样传递
+ * 需要序列化的对象或数组；fetch 原生支持的 body 类型必须原样传递
  */
 function isSerializablePayload(body: unknown): body is object {
+  if (typeof body !== 'object' || body === null || ArrayBuffer.isView(body)) {
+    return false;
+  }
   // happy-dom 等环境中的 Blob 和 FormData 没有类型标签
   if (body instanceof Blob || body instanceof FormData) {
     return false;
   }
   // 类型标签不受 realm 影响，来自 iframe 的 ArrayBuffer、File 等也能识别
-  const tag = Object.prototype.toString.call(body);
-  return tag === '[object Array]' || tag === '[object Object]';
+  const type = Object.prototype.toString.call(body).slice(8, -1);
+  return !NATIVE_BODY_TYPES.includes(type);
 }
 
 function safeJoinUrl(baseUrl: string | undefined, url: string): string {

@@ -76,6 +76,7 @@ describe('sSE', () => {
   it.each([
     ['an object', { message: 'hi' }, '{"message":"hi"}'],
     ['an array', [1, 2], '[1,2]'],
+    ['a Date', new Date(0), '"1970-01-01T00:00:00.000Z"'],
   ])('sends %s as JSON by default', async (_, data, expected) => {
     const fetchMock = createFetchMock([]);
     vi.stubGlobal('fetch', fetchMock);
