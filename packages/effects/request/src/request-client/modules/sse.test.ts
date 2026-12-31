@@ -71,6 +71,62 @@ describe('sSE', () => {
     );
   });
 
+  it.each([
+    ['an object', { message: 'hi' }, '{"message":"hi"}'],
+    ['an array', [1, 2], '[1,2]'],
+  ])('sends %s as JSON by default', async (_, data, expected) => {
+    const fetchMock = createFetchMock([]);
+    vi.stubGlobal('fetch', fetchMock);
+
+    await sse.postSSE('/chat', data);
+
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(init.body).toBe(expected);
+    expect(init.headers.get('content-type')).toBe(
+      'application/json;charset=utf-8',
+    );
+  });
+
+  it.each([
+    ['application/vnd.api+json', '{"ids":[1,2],"name":"a b"}'],
+    [
+      'application/x-www-form-urlencoded;charset=utf-8',
+      'ids%5B%5D=1&ids%5B%5D=2&name=a%20b',
+    ],
+  ])('serializes an object for content type %s', async (type, expected) => {
+    const fetchMock = createFetchMock([]);
+    vi.stubGlobal('fetch', fetchMock);
+
+    await sse.postSSE(
+      '/chat',
+      { ids: [1, 2], name: 'a b' },
+      { headers: { 'Content-Type': type } },
+    );
+
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(init.body).toBe(expected);
+    expect(init.headers.get('content-type')).toBe(type);
+  });
+
+  it.each([
+    ['string', 'plain text'],
+    ['FormData', new FormData()],
+    ['URLSearchParams', new URLSearchParams({ q: '1' })],
+    ['Blob', new Blob(['x'])],
+    ['ArrayBuffer', new ArrayBuffer(1)],
+    ['Uint8Array', new Uint8Array(1)],
+    ['ReadableStream', new ReadableStream()],
+  ])('passes a %s body to fetch untouched', async (_, data) => {
+    const fetchMock = createFetchMock([]);
+    vi.stubGlobal('fetch', fetchMock);
+
+    await sse.postSSE('/chat', data);
+
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(init.body).toBe(data);
+    expect(init.headers.has('content-type')).toBe(false);
+  });
+
   it('should throw error if fetch response not ok', async () => {
     vi.stubGlobal('fetch', createFetchMock([], false));
     await expect(sse.requestSSE('/bad')).rejects.toThrow(

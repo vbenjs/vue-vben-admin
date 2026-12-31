@@ -3,6 +3,8 @@ import type { AxiosRequestHeaders, InternalAxiosRequestConfig } from 'axios';
 import type { RequestClient } from '../request-client';
 import type { SseRequestOptions } from '../types';
 
+import qs from 'qs';
+
 /**
  * SSE模块
  */
@@ -68,17 +70,16 @@ class SSE {
     }
 
     let bodyInit = requestOptions?.body ?? data;
-    const ct = (merged.get('content-type') || '').toLowerCase();
-    if (
-      bodyInit &&
-      typeof bodyInit === 'object' &&
-      !ArrayBuffer.isView(bodyInit) &&
-      !(bodyInit instanceof ArrayBuffer) &&
-      !(bodyInit instanceof Blob) &&
-      !(bodyInit instanceof FormData) &&
-      ct.includes('application/json')
-    ) {
-      bodyInit = JSON.stringify(bodyInit);
+    if (isSerializablePayload(bodyInit)) {
+      // fetch 不会序列化对象，直接传入会变成 "[object Object]"；与 axios 一致：
+      // 声明为表单编码时按表单编码，其余按 JSON 发送
+      if (!merged.has('content-type')) {
+        merged.set('content-type', 'application/json;charset=utf-8');
+      }
+      const contentType = merged.get('content-type')?.toLowerCase() ?? '';
+      bodyInit = contentType.includes('application/x-www-form-urlencoded')
+        ? qs.stringify(bodyInit, { arrayFormat: 'brackets' })
+        : JSON.stringify(bodyInit);
     }
     const requestInit: RequestInit = {
       ...requestOptions,
@@ -117,6 +118,22 @@ class SSE {
       reader.releaseLock?.();
     }
   }
+}
+
+/**
+ * 需要序列化的对象或数组；fetch 原生支持的 body 类型必须原样传递
+ */
+function isSerializablePayload(body: unknown): body is object {
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    !ArrayBuffer.isView(body) &&
+    !(body instanceof ArrayBuffer) &&
+    !(body instanceof Blob) &&
+    !(body instanceof FormData) &&
+    !(body instanceof ReadableStream) &&
+    !(body instanceof URLSearchParams)
+  );
 }
 
 function safeJoinUrl(baseUrl: string | undefined, url: string): string {
