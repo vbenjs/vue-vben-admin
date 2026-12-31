@@ -172,7 +172,7 @@ catalog:
   stylelint: ^17.16.0
   stylelint-config-recess-order: ^7.10.2
   stylelint-config-recommended: ^18.0.0
-  stylelint-config-recommended-scss: ^17.0.1
+  stylelint-config-recommended-scss: ^18.0.0
   stylelint-config-recommended-vue: ^1.6.1
   stylelint-config-standard: ^40.0.0
   stylelint-order: ^8.1.3
