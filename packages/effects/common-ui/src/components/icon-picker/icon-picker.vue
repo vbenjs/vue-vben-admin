@@ -93,10 +93,10 @@ const showList = computed(() => {
   );
 });
 
-const { paginationList, total, setCurrentPage, currentPage } = usePagination(
-  showList,
-  props.pageSize,
-);
+const { paginationList, total, setCurrentPage, setPageSize, currentPage } =
+  usePagination(showList, props.pageSize);
+
+watch(() => props.pageSize, setPageSize);
 
 // The picker exchanges its value exclusively through v-model (modelValue),
 // regardless of the inner input protocol. Adapters bridge the outer form
@@ -271,7 +271,8 @@ defineExpose({ toggleOpenState, open, close });
         class="flex-center flex justify-end overflow-hidden border-t py-2 pr-3"
       >
         <Pagination
-          :items-per-page="36"
+          :items-per-page="pageSize"
+          :page="currentPage"
           :sibling-count="1"
           :total="total"
           show-edges
