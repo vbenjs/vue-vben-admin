@@ -159,6 +159,38 @@ describe('icon-picker.vue', () => {
     wrapper.unmount();
   });
 
+  it('follows page size changes after mount', async () => {
+    const wrapper = mount(IconPicker, {
+      attachTo: document.body,
+      props: { icons: STATIC_ICONS, pageSize: 1, prefix: '' },
+    });
+    await openIconPicker(wrapper);
+
+    const clickLast = async () => {
+      document
+        .querySelector<HTMLElement>('[data-slot="pagination-last"]')
+        ?.click();
+      await nextTick();
+    };
+    const selectedPage = () =>
+      document
+        .querySelector('[data-slot="pagination-item"][data-selected]')
+        ?.textContent?.trim();
+
+    await clickLast();
+    expect(selectedPage()).toBe('4');
+
+    await wrapper.setProps({ pageSize: 3 });
+    expect(gridIconCount()).toBe(3);
+    // the pager goes back to the first page together with the grid
+    expect(selectedPage()).toBe('1');
+
+    await clickLast();
+    expect(gridIconCount()).toBe(1);
+    expect(selectedPage()).toBe('2');
+    wrapper.unmount();
+  });
+
   it('filters icons with the search input (static icons)', async () => {
     const wrapper = mount(IconPicker, {
       attachTo: document.body,
