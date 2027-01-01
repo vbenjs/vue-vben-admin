@@ -101,6 +101,7 @@ function useExtraMenu(useRootMenus?: ComputedRef<MenuRecordRaw[]>) {
 
     const { findMenu, rootMenu, rootMenuPath } = resolveRootMenu(
       route.meta?.activePath || route.path,
+      parentLevel.value,
     );
     if (!rootMenuPath && !findMenu) {
       // 路由不在菜单树里：恢复上一次匹配到的分区，而不是保留悬停预览
