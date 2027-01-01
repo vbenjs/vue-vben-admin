@@ -173,6 +173,29 @@ describe('useExtraMenu', () => {
     }
   });
 
+  it('restores the sidebar section on mouse leave in header-mixed-nav', () => {
+    try {
+      mockPreferences.app.layout = 'header-mixed-nav';
+      mockPreferences.sidebar.expandOnHover = false;
+      setPath('/transactions/normalized');
+      const menus = createMenus();
+      const section = menus[1] as MenuRecordRaw;
+      section.parents = ['/admin'];
+      const child = section.children?.[0] as MenuRecordRaw;
+      child.parents = ['/admin', section.path];
+      const api = mountExtraMenu(menus);
+
+      api.handleMenuMouseEnter(menus[0] as MenuRecordRaw);
+      expect(api.extraActiveMenu.value).toBe('/cards');
+      api.handleSideMouseLeave();
+      expect(api.extraActiveMenu.value).toBe(section.path);
+      expect(api.extraMenus.value).toEqual(section.children);
+    } finally {
+      mockPreferences.app.layout = 'sidebar-mixed-nav';
+      cleanup();
+    }
+  });
+
   it('鼠标移出侧边栏时按当前路径还原二级菜单', async () => {
     try {
       mockPreferences.sidebar.expandOnHover = false;
