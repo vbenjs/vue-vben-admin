@@ -271,7 +271,7 @@ defineExpose({ toggleOpenState, open, close });
         class="flex-center flex justify-end overflow-hidden border-t py-2 pr-3"
       >
         <Pagination
-          :items-per-page="36"
+          :items-per-page="pageSize"
           :sibling-count="1"
           :total="total"
           show-edges

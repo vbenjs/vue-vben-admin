@@ -142,6 +142,23 @@ const ElementLikeInput = defineComponent({
 const STATIC_ICONS = ['home', 'search', 'settings', 'user-profile'];
 
 describe('icon-picker.vue', () => {
+  it('uses the configured page size to reach the last icon', async () => {
+    const wrapper = mount(IconPicker, {
+      attachTo: document.body,
+      props: { icons: STATIC_ICONS, pageSize: 3, prefix: '' },
+    });
+    await openIconPicker(wrapper);
+    expect(gridIconCount()).toBe(3);
+
+    const last = document.querySelector<HTMLElement>(
+      '[data-slot="pagination-last"]',
+    );
+    last?.click();
+    await nextTick();
+    expect(gridIconCount()).toBe(1);
+    wrapper.unmount();
+  });
+
   it('filters icons with the search input (static icons)', async () => {
     const wrapper = mount(IconPicker, {
       attachTo: document.body,
