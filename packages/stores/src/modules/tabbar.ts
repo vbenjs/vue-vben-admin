@@ -212,13 +212,13 @@ export const useTabbarStore = defineStore('core-tabbar', {
      * @param tab
      */
     async closeLeftTabs(tab: TabDefinition) {
-      const index = this.tabs.findIndex((item) => equalTab(item, tab));
+      const index = this.getTabs.findIndex((item) => equalTab(item, tab));
 
       if (index < 1) {
         return;
       }
 
-      const leftTabs = this.tabs.slice(0, index);
+      const leftTabs = this.getTabs.slice(0, index);
       const keys: string[] = [];
 
       for (const item of leftTabs) {
@@ -257,10 +257,10 @@ export const useTabbarStore = defineStore('core-tabbar', {
      * @param tab
      */
     async closeRightTabs(tab: TabDefinition) {
-      const index = this.tabs.findIndex((item) => equalTab(item, tab));
+      const index = this.getTabs.findIndex((item) => equalTab(item, tab));
 
-      if (index !== -1 && index < this.tabs.length - 1) {
-        const rightTabs = this.tabs.slice(index + 1);
+      if (index !== -1 && index < this.getTabs.length - 1) {
+        const rightTabs = this.getTabs.slice(index + 1);
 
         const keys: string[] = [];
         for (const item of rightTabs) {

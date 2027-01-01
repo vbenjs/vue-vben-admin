@@ -376,6 +376,26 @@ describe('useAccessStore', () => {
     expect(store.renderRouteView).toBe(true);
   });
 
+  it.each([
+    ['closeLeftTabs', ['/home', '/a']],
+    ['closeRightTabs', ['/home']],
+  ] as const)(
+    'uses rendered order for %s on a late affix tab',
+    async (action, expected) => {
+      const store = useTabbarStore();
+      store.addTab({ fullPath: '/a', meta: {}, name: 'A', path: '/a' } as any);
+      const home = store.addTab({
+        fullPath: '/home',
+        meta: { affixTab: true },
+        name: 'Home',
+        path: '/home',
+      } as any);
+
+      await store[action](home);
+      expect(store.getTabs.map((item) => item.key)).toEqual(expected);
+    },
+  );
+
   it('sorts tabs by the rendered order, which puts affix tabs first', async () => {
     const store = useTabbarStore();
     // 先打开两个普通标签页，之后才注册固定标签页（accessMenus 变化时会这样）
